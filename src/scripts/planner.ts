@@ -82,7 +82,7 @@ if (planForm) {
     return true;
   };
 
-  // "Plan a Scout hunt", "Plan a celebration" and similar links open the planner and preselect their answer
+  // "Plan a Scout Hunt" and the other package buttons open the planner and preselect their answer
   document.addEventListener('click', (e) => {
     const target = e.target as Element;
     if (target.closest('a[href="#plan"]')) plannerFields.open = true;
@@ -184,8 +184,11 @@ if (planForm) {
   // /plan/ links from city pages and the old site carry ?city=, ?style= (or ?package=)
   if (form.dataset.presets === 'url') {
     const params = new URLSearchParams(location.search);
-    const PACKAGES: Record<string, string> = { scout: 'Scout', 'remote-expedition': 'Remote Hunt', 'guided-expedition': 'Guided Hunt' };
-    const style = params.get('style') || PACKAGES[params.get('package') || ''];
+    const PACKAGES: Record<string, string> = { scout: 'Scout Hunt', 'remote-expedition': 'Remote Hunt', 'guided-expedition': 'Guided Hunt' };
+    // Older links say style=Scout, Remote Expedition or Guided Expedition; read them as today's names.
+    const OLD_STYLES: Record<string, string> = { Scout: 'Scout Hunt', 'Remote Expedition': 'Remote Hunt', 'Guided Expedition': 'Guided Hunt' };
+    const asked = params.get('style') || '';
+    const style = OLD_STYLES[asked] || asked || PACKAGES[params.get('package') || ''];
     if (style) choose('style', style);
     const city = (params.get('city') || '').trim().slice(0, 100);
     if (city) {

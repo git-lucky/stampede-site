@@ -251,7 +251,7 @@ input[aria-invalid=true]{border-color:var(--red)}
 .expedition-caption{font-size:14px;color:var(--ink-2);margin:0 0 10px}
 .expedition-option h3{font-size:clamp(25px,2.5vw,32px);line-height:1.15}
 .expedition-copy{font-size:16px;color:var(--ink-2);margin:14px 0 20px;max-width:34ch}
-.expedition-link{font:900 16px/1.4 var(--display);text-underline-offset:5px;text-decoration-thickness:2px;align-self:start;margin-top:auto;padding-block:8px;min-height:40px}
+.expedition-link{align-self:start;margin-top:auto}
 .planner-fields{border-top:1px solid var(--line);margin-top:22px}
 .planner-toggle{display:flex;align-items:center;justify-content:space-between;gap:18px;list-style:none;padding:24px 0 0;cursor:pointer;min-height:74px;color:var(--teal-deep)}
 .planner-toggle::-webkit-details-marker{display:none}
