@@ -249,7 +249,7 @@ input[aria-invalid=true]{border-color:var(--red)}
 }
 
 /* Hybrid 04: Michael's selected layout, expressed in Claude / Tim's existing tokens. */
-.how-intro{display:flex;justify-content:space-between;align-items:end;gap:36px;margin-bottom:48px}
+.how-intro{display:flex;justify-content:space-between;align-items:end;gap:36px;margin-bottom:32px}
 .how-intro>p{max-width:31em;margin-top:0}
 .how-title{font-size:clamp(26px,3vw,36px);line-height:1.1}
 .steps h4{font:900 22px/1.2 var(--display);color:var(--ink);margin:0}
