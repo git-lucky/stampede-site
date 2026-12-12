@@ -1,6 +1,9 @@
 ---
 // Sticky header: the game's geometric elephant left of "Stampede".
 // On the homepage the section links are in-page anchors; elsewhere they lead back to it.
+// The section links sit as one group, spread evenly between the name and Plan an expedition,
+// and Plan an expedition is a glossy gold button that stays in the bar at every width
+// (owner, December 12, after the HuntStack bar and its Get a call).
 interface Props {
   home?: boolean;
   active?: 'cities' | 'plan';
@@ -8,6 +11,7 @@ interface Props {
 const { home = false, active } = Astro.props;
 const base = home ? '' : '/';
 const current = (key: Props['active']) => (active === key ? 'page' : undefined);
+import Icon from './Icon.astro';
 ---
 <header class="site-head" id="top">
   <div class="head-in">
@@ -24,7 +28,10 @@ const current = (key: Props['active']) => (active === key ? 'page' : undefined);
       <a href={`${base}#expeditions`}>Expeditions</a>
       <a href={`${base}#occasions`}>Occasions</a>
       <a href="/cities/" aria-current={current('cities')}>Cities</a>
-      <a href={home ? '#plan' : '/plan/'} class="btn btn-gold nav-cta" aria-current={current('plan')}>Plan an expedition</a>
     </nav>
+    <a href={home ? '#plan' : '/plan/'} class="nav-cta" aria-current={current('plan')}>
+      <Icon name="flag" class="nav-cta-icon" />
+      <span>Plan an expedition</span>
+    </a>
   </div>
 </header>
