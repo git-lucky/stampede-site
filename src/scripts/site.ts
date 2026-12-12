@@ -22,7 +22,7 @@ if (menuBtn && nav) {
 // section whose top has most recently gone up under the bar stays lit until that top comes back
 // down past the bar, so scrolling up, Hunt packages holds until its own top drops below the bar.
 // Above the first section (the opening), the elephant and Stampede wear the border instead.
-// Plan a hunt is already gold, so in the Plan section it takes a white ring.
+// In the Plan section, Plan a hunt glows (owner, December 12).
 const head = document.querySelector<HTMLElement>('.site-head');
 const brand = document.querySelector<HTMLAnchorElement>('.site-head .header-brand[href="#top"]');
 const spied = [...document.querySelectorAll<HTMLAnchorElement>('.site-head a[href^="#"]:not(.header-brand)')]
@@ -35,6 +35,8 @@ if (head && spied.length) {
     const bar = head.getBoundingClientRect().bottom + 1;
     let reached: HTMLElement | null = null;
     for (const { section } of spied) if (section.getBoundingClientRect().top <= bar) reached = section;
+    // At the very bottom the last section may never reach the bar; scrolled all the way down, it counts.
+    if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 2) reached = spied[spied.length - 1].section;
     if (reached === current) return;
     current = reached;
     for (const { link, section } of spied) {
