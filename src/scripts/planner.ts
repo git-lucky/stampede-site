@@ -1,4 +1,4 @@
-// Expedition planner (homepage #plan and /plan/).
+// Hunt planner (homepage #plan and /plan/).
 // Four required answers move Atlas along the route; the travelled line turns solid blue.
 // Submitting builds an email draft to Mike with the answers and opens it in the visitor's
 // email app (mailto:), the same no-backend mechanism the previous /plan/ page used.
@@ -174,7 +174,7 @@ if (planForm) {
     form.querySelector('input')?.focus();
   });
   document.querySelector('[data-copy-summary]')?.addEventListener('click', async () => {
-    const text = `Stampede expedition request (to ${email})\n` + summaryRows().map(([k, v]) => `${k}: ${v}`).join('\n');
+    const text = `Stampede hunt request (to ${email})\n` + summaryRows().map(([k, v]) => `${k}: ${v}`).join('\n');
     try {
       await navigator.clipboard.writeText(text);
       copyMsg.textContent = 'Summary copied.';
@@ -186,7 +186,7 @@ if (planForm) {
   // /plan/ links from city pages and the old site carry ?city=, ?style= (or ?package=) and ?occasion=
   if (form.dataset.presets === 'url') {
     const params = new URLSearchParams(location.search);
-    const PACKAGES: Record<string, string> = { scout: 'Scout', 'remote-expedition': 'Remote Expedition', 'guided-expedition': 'Guided Expedition' };
+    const PACKAGES: Record<string, string> = { scout: 'Scout', 'remote-expedition': 'Remote Hunt', 'guided-expedition': 'Guided Hunt' };
     const occasion = params.get('occasion');
     if (occasion) choose('occasion', occasion);
     const style = params.get('style') || PACKAGES[params.get('package') || ''];

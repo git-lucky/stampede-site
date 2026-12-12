@@ -8,8 +8,8 @@ interface Props {
 const { city } = Astro.props;
 const options = [
   { m: 'm-scout', img: 'atlas-cartographer-outfit', w: 560, h: 491, alt: 'Atlas explores with a city map.', caption: 'Explore at your own pace', name: 'Scout', copy: 'A custom hunt you can play on your own schedule. Bring your people and let the clues lead the way.', link: 'Plan a Scout hunt' },
-  { m: 'm-remote', img: 'atlas-headset', w: 560, h: 537, alt: 'Atlas wears a headset.', caption: 'A host along, virtually', name: 'Remote Expedition', copy: 'Get out and explore with a Safari host joining remotely to help along the way.', link: 'Explore Remote' },
-  { m: 'm-guided', img: 'atlas-flag', w: 492, h: 560, alt: 'Atlas holds an expedition flag.', caption: 'A guide by your side', name: 'Guided Expedition', copy: 'A host, a custom adventure, and a day handled for you. Focus on the people you came with.', link: 'Explore Guided' },
+  { m: 'm-remote', img: 'atlas-headset', w: 560, h: 537, alt: 'Atlas wears a headset.', caption: 'A host along, virtually', name: 'Remote Hunt', copy: 'Get out and explore with a Safari host joining remotely to help along the way.', link: 'Explore Remote' },
+  { m: 'm-guided', img: 'atlas-flag', w: 492, h: 560, alt: 'Atlas holds a flag.', caption: 'A guide by your side', name: 'Guided Hunt', copy: 'A host, a custom adventure, and a day handled for you. Focus on the people you came with.', link: 'Explore Guided' },
 ];
 const planHref = (style: string) => `/plan/?${new URLSearchParams({ city: city || '', style })}`;
 ---

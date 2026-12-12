@@ -9,7 +9,7 @@ interface Props {
 const { home = false } = Astro.props;
 const base = home ? '' : '/';
 const year = new Date().getFullYear();
-const microprint = 'STAMPEDEEXPEDITION'.repeat(32);
+const microprint = 'STAMPEDESCAVENGERHUNT'.repeat(32);
 ---
 <footer class="site-foot leather" id="site-footer">
   <div class="wrap"><h2 class="footer-goodbye">See you out there.</h2></div>
@@ -31,9 +31,9 @@ const microprint = 'STAMPEDEEXPEDITION'.repeat(32);
     </a>
     <nav aria-label="Footer">
       <a href={`${base}#how`}>How a hunt plays</a>
-      <a href={`${base}#expeditions`}>Expeditions</a>
+      <a href={`${base}#expeditions`}>Hunts</a>
       <a href={`${base}#occasions`}>Occasions</a>
-      <a href={home ? '#plan' : '/plan/'}>Plan an expedition</a>
+      <a href={home ? '#plan' : '/plan/'}>Plan a hunt</a>
     </nav>
   </div>
   {home && <RecapInvitation />}

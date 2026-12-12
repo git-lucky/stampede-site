@@ -21,7 +21,7 @@ if (menuBtn && nav) {
 // Light the header link of the section you are in with a gold border (owner, December 12). A section
 // counts once its top has gone up under the bar and until its bottom has, so the light changes at
 // the same edge scrolling either way; between sections (the hero, the guide band) nothing is lit.
-// Plan an expedition is already gold, so in the Plan section it takes a white ring instead.
+// Plan a hunt is already gold, so in the Plan section it takes a white ring instead.
 const head = document.querySelector<HTMLElement>('.site-head');
 const spied = [...document.querySelectorAll<HTMLAnchorElement>('.site-head a[href^="#"]:not(.header-brand)')]
   .map((link) => ({ link, section: document.getElementById(link.hash.slice(1)) }))
