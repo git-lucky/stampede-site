@@ -19,9 +19,10 @@ if (planForm) {
   const sendLink = $<HTMLAnchorElement>('send-email');
   const email = form.dataset.email || 'mike@urbansafari.app';
   const defaultHint = form.dataset.hint || '';
-  const QUESTIONS = ['occasion', 'style', 'group', 'city'] as const;
+  // Stampede is team building only (owner, December 12), so there is no occasion question.
+  const QUESTIONS = ['style', 'group', 'city'] as const;
   type Question = (typeof QUESTIONS)[number];
-  const NAMES: Record<Question, string> = { occasion: 'the occasion', style: 'how much we handle', group: 'group size', city: 'the city' };
+  const NAMES: Record<Question, string> = { style: 'how much we handle', group: 'group size', city: 'the city' };
   let lastAnswered = -1;
 
   const groupValid = () => {
@@ -31,7 +32,6 @@ if (planForm) {
   const answered = (): Record<Question, boolean> => {
     const d = new FormData(form);
     return {
-      occasion: !!d.get('occasion'),
       style: !!d.get('style'),
       group: groupValid(),
       city: String(d.get('city') || '').trim() !== '',
@@ -42,16 +42,16 @@ if (planForm) {
     const a = answered();
     const count = QUESTIONS.filter((q) => a[q]).length;
     QUESTIONS.forEach((q, i) => route.querySelector(`[data-cp="${i}"]`)?.classList.toggle('done', a[q]));
-    route.querySelector('[data-cp="4"]')?.classList.toggle('done', finished);
+    route.querySelector(`[data-cp="${QUESTIONS.length}"]`)?.classList.toggle('done', finished);
     // Atlas stands on the checkpoint answered last, and runs to the flag when the request is ready
     if (lastAnswered >= 0 && !a[QUESTIONS[lastAnswered]]) {
       const still = QUESTIONS.map((q, i) => (a[q] ? i : -1)).filter((i) => i >= 0);
       lastAnswered = still.length ? still[still.length - 1] : -1;
     }
-    const at = finished ? 4 : Math.max(lastAnswered, 0);
-    route.style.setProperty('--p', String(at / 4));
-    status.textContent = finished ? 'Request ready to send' : count === 4 ? 'All four answered. Ready to continue.' : `${count} of 4 answered`;
-    if (count === 4 && hint.classList.contains('warn')) {
+    const at = finished ? QUESTIONS.length : Math.max(lastAnswered, 0);
+    route.style.setProperty('--p', String(at / QUESTIONS.length));
+    status.textContent = finished ? 'Request ready to send' : count === QUESTIONS.length ? 'All three answered. Ready to continue.' : `${count} of ${QUESTIONS.length} answered`;
+    if (count === QUESTIONS.length && hint.classList.contains('warn')) {
       hint.classList.remove('warn');
       hint.textContent = 'Ready when you are.';
     }
@@ -74,7 +74,7 @@ if (planForm) {
     groupErr.hidden = !bad;
   });
 
-  const choose = (name: 'style' | 'occasion', value: string) => {
+  const choose = (name: 'style', value: string) => {
     const radio = form.querySelector<HTMLInputElement>(`input[name="${name}"][value="${CSS.escape(value)}"]`);
     if (!radio) return false;
     radio.checked = true;
@@ -86,18 +86,16 @@ if (planForm) {
   document.addEventListener('click', (e) => {
     const target = e.target as Element;
     if (target.closest('a[href="#plan"]')) plannerFields.open = true;
-    const link = target.closest<HTMLElement>('[data-pick-style],[data-pick-occasion]');
+    const link = target.closest<HTMLElement>('[data-pick-style]');
     if (!link) return;
     if (!result.hidden) showForm();
-    const [name, value] = link.dataset.pickStyle ? (['style', link.dataset.pickStyle] as const) : (['occasion', link.dataset.pickOccasion || ''] as const);
-    if (choose(name, value)) paintRoute();
+    if (choose('style', link.dataset.pickStyle || '')) paintRoute();
   });
 
   function summaryRows(): [string, string][] {
     const d = new FormData(form);
     const text = (key: string) => String(d.get(key) || '').trim();
     const rows: [string, string][] = [
-      ['Occasion', text('occasion')],
       ['Style', text('style')],
       ['Group', `About ${Number(d.get('group'))} people`],
       ['City', text('city')],
@@ -183,12 +181,10 @@ if (planForm) {
     }
   });
 
-  // /plan/ links from city pages and the old site carry ?city=, ?style= (or ?package=) and ?occasion=
+  // /plan/ links from city pages and the old site carry ?city=, ?style= (or ?package=)
   if (form.dataset.presets === 'url') {
     const params = new URLSearchParams(location.search);
     const PACKAGES: Record<string, string> = { scout: 'Scout', 'remote-expedition': 'Remote Hunt', 'guided-expedition': 'Guided Hunt' };
-    const occasion = params.get('occasion');
-    if (occasion) choose('occasion', occasion);
     const style = params.get('style') || PACKAGES[params.get('package') || ''];
     if (style) choose('style', style);
     const city = (params.get('city') || '').trim().slice(0, 100);

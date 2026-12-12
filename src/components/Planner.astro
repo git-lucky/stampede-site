@@ -9,42 +9,32 @@ import { contact } from '@/content/contact';
 interface Props {
   /** Start with the questions open (the full /plan/ page). */
   open?: boolean;
-  /** Full page: contact fields, city suggestions, and presets from ?city=, ?style=, ?occasion=. */
+  /** Full page: contact fields, city suggestions, and presets from ?city= and ?style=. */
   extended?: boolean;
 }
 const { open = false, extended = false } = Astro.props;
-const hint = 'Answer all four questions. Then we’ll open an email to Mike for you to review and send.';
+const hint = 'Answer all three questions. Then we’ll open an email to Mike for you to review and send.';
 ---
 <div class="planner">
   <div class="route" aria-hidden="true">
     <span class="route-line"></span>
-    <span class="cp" data-cp="0"><span class="cp-box"></span><span class="cp-label">Occasion</span></span>
-    <span class="cp" data-cp="1"><span class="cp-box"></span><span class="cp-label">Style</span></span>
-    <span class="cp" data-cp="2"><span class="cp-box"></span><span class="cp-label">Group</span></span>
-    <span class="cp" data-cp="3"><span class="cp-box"></span><span class="cp-label">City</span></span>
-    <span class="cp cp-flag" data-cp="4"><Icon name="flag" class="cp-box" /><span class="cp-label">Ready</span></span>
+    <span class="cp" data-cp="0"><span class="cp-box"></span><span class="cp-label">Style</span></span>
+    <span class="cp" data-cp="1"><span class="cp-box"></span><span class="cp-label">Group</span></span>
+    <span class="cp" data-cp="2"><span class="cp-box"></span><span class="cp-label">City</span></span>
+    <span class="cp cp-flag" data-cp="3"><Icon name="flag" class="cp-box" /><span class="cp-label">Ready</span></span>
     <img class="runner" src="/img/atlas-running-compass.webp" width="192" height="192" alt="" />
   </div>
-  <p class="route-status" aria-live="polite" id="route-status">0 of 4 answered</p>
+  <p class="route-status" aria-live="polite" id="route-status">0 of 3 answered</p>
 
   <details class="planner-fields" id="planner-fields" open={open}>
     <summary class="planner-toggle">
-      <span><strong>Tell us about your group</strong><span class="planner-toggle-note">Four quick questions to get started.</span></span>
+      <span><strong>Tell us about your group</strong><span class="planner-toggle-note">Three quick questions to get started.</span></span>
       <svg class="planner-chevron" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>
     </summary>
     <div class="planner-body">
       <form class="plan-form" id="plan-form" novalidate data-hint={hint} data-email={contact.email} data-presets={extended ? 'url' : undefined}>
         <fieldset class="q">
-          <legend><span class="q-n">1</span>What's the occasion?</legend>
-          <div class="opts">
-            <label class="opt"><input type="radio" name="occasion" value="Company outing" /><span>Company outing</span></label>
-            <label class="opt"><input type="radio" name="occasion" value="Celebration" /><span>Celebration</span></label>
-            <label class="opt"><input type="radio" name="occasion" value="Friends and family" /><span>Friends and family</span></label>
-          </div>
-        </fieldset>
-
-        <fieldset class="q">
-          <legend><span class="q-n">2</span>How much should we handle?</legend>
+          <legend><span class="q-n">1</span>How much should we handle?</legend>
           <div class="opts">
             <label class="opt"><input type="radio" name="style" value="Scout" /><span>Scout<small>You play on your own schedule</small></span></label>
             <label class="opt"><input type="radio" name="style" value="Remote Hunt" /><span>Remote Hunt<small>A host joins virtually</small></span></label>
@@ -55,12 +45,12 @@ const hint = 'Answer all four questions. Then we’ll open an email to Mike for 
 
         <div class="q-row">
           <div class="q">
-            <label for="group" class="q-label"><span class="q-n">3</span>About how many people?</label>
+            <label for="group" class="q-label"><span class="q-n">2</span>About how many people?</label>
             <input id="group" name="group" type="number" inputmode="numeric" min="2" max="2000" placeholder="For example, 24" aria-describedby="group-err" />
             <p class="err" id="group-err" hidden>Enter a number of people, 2 or more.</p>
           </div>
           <div class="q">
-            <label for="city" class="q-label"><span class="q-n">4</span>Which city?</label>
+            <label for="city" class="q-label"><span class="q-n">3</span>Which city?</label>
             {extended ? (
               <>
                 <input id="city" name="city" type="text" autocomplete="address-level2" placeholder="City or town" maxlength="100" list="city-suggestions" aria-describedby="city-help" />
