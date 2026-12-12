@@ -283,7 +283,9 @@ input[aria-invalid=true]{border-color:var(--red)}
 @media(prefers-reduced-motion:reduce){.planner-chevron{transition:none}}
 
 /* Selected transparent game elephant to the left of the wordmark. */
-.header-brand{display:inline-flex;align-items:center;gap:12px;padding-block:0;flex:none}
+.header-brand{display:inline-flex;align-items:center;gap:12px;padding:2px 12px 2px 4px;margin-left:-6px;border:2px solid transparent;border-radius:14px;flex:none;transition:border-color .2s ease,background-color .2s ease}
+/* At the top of the homepage the elephant and the name wear the gold border (owner, December 12). */
+.header-brand[aria-current]{border-color:var(--gold);background:rgba(233,190,79,.1)}
 .header-elephant{display:grid;place-items:center;width:52px;height:52px;border-radius:12px;flex:none}
 .header-elephant-clear{background:transparent}
 .header-elephant img{width:52px;height:52px;object-fit:contain}

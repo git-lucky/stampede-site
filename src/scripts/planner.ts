@@ -17,7 +17,7 @@ if (planForm) {
   const summary = $<HTMLElement>('summary');
   const copyMsg = $<HTMLElement>('copy-msg');
   const sendLink = $<HTMLAnchorElement>('send-email');
-  const email = form.dataset.email || 'mike@urbansafari.app';
+  const email = form.dataset.email || 'mike@stampede.quest';
   const defaultHint = form.dataset.hint || '';
   // Stampede is team building only (owner, December 12), so there is no occasion question.
   const QUESTIONS = ['style', 'group', 'city'] as const;

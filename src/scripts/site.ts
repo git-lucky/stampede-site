@@ -18,28 +18,32 @@ if (menuBtn && nav) {
   });
 }
 
-// Light the header link of the section you are in with a gold border (owner, December 12). A section
-// counts once its top has gone up under the bar and until its bottom has, so the light changes at
-// the same edge scrolling either way; between sections (the hero, the guide band) nothing is lit.
-// Plan a hunt is already gold, so in the Plan section it takes a white ring instead.
+// Light the header link of the section you are in with a gold border (owner, December 12). The
+// section whose top has most recently gone up under the bar stays lit until that top comes back
+// down past the bar, so scrolling up, Hunt packages holds until its own top drops below the bar.
+// Above the first section (the opening), the elephant and Stampede wear the border instead.
+// Plan a hunt is already gold, so in the Plan section it takes a white ring.
 const head = document.querySelector<HTMLElement>('.site-head');
+const brand = document.querySelector<HTMLAnchorElement>('.site-head .header-brand[href="#top"]');
 const spied = [...document.querySelectorAll<HTMLAnchorElement>('.site-head a[href^="#"]:not(.header-brand)')]
   .map((link) => ({ link, section: document.getElementById(link.hash.slice(1)) }))
-  .filter((entry): entry is { link: HTMLAnchorElement; section: HTMLElement } => !!entry.section);
+  .filter((entry): entry is { link: HTMLAnchorElement; section: HTMLElement } => !!entry.section)
+  .sort((a, b) => (a.section.compareDocumentPosition(b.section) & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1));
 if (head && spied.length) {
   let current: HTMLElement | null | undefined;
   const pick = () => {
     const bar = head.getBoundingClientRect().bottom + 1;
-    const hit = spied.find(({ section }) => {
-      const box = section.getBoundingClientRect();
-      return box.top <= bar && box.bottom > bar;
-    });
-    const section = hit?.section ?? null;
-    if (section === current) return;
-    current = section;
-    for (const { link, section: own } of spied) {
-      if (own === section) link.setAttribute('aria-current', 'location');
+    let reached: HTMLElement | null = null;
+    for (const { section } of spied) if (section.getBoundingClientRect().top <= bar) reached = section;
+    if (reached === current) return;
+    current = reached;
+    for (const { link, section } of spied) {
+      if (section === reached) link.setAttribute('aria-current', 'location');
       else link.removeAttribute('aria-current');
+    }
+    if (brand) {
+      if (reached) brand.removeAttribute('aria-current');
+      else brand.setAttribute('aria-current', 'location');
     }
   };
   let queued = false;
