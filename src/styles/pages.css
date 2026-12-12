@@ -4,7 +4,6 @@
    rounded squares, open columns with thin rules, tapered gold-and-blue dividers. */
 
 /* ---------- shared ---------- */
-.site-nav a[aria-current="page"]:not(.btn){text-decoration:underline;text-decoration-color:var(--gold);text-decoration-thickness:2px;text-underline-offset:8px}
 .page-hero{padding-block:clamp(40px,6vw,88px) clamp(44px,6vw,84px)}
 .page-hero-grid{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,.8fr);gap:clamp(28px,5vw,80px);align-items:center}
 .page-title{font-size:clamp(40px,5.6vw,78px);line-height:.98;letter-spacing:-.018em}

@@ -17,3 +17,37 @@ if (menuBtn && nav) {
     }
   });
 }
+
+// Light the header link of the section you are in with a gold border (owner, December 12). A section
+// counts once its top has gone up under the bar and until its bottom has, so the light changes at
+// the same edge scrolling either way; between sections (the hero, the guide band) nothing is lit.
+// Plan an expedition is already gold, so in the Plan section it takes a white ring instead.
+const head = document.querySelector<HTMLElement>('.site-head');
+const spied = [...document.querySelectorAll<HTMLAnchorElement>('.site-head a[href^="#"]:not(.header-brand)')]
+  .map((link) => ({ link, section: document.getElementById(link.hash.slice(1)) }))
+  .filter((entry): entry is { link: HTMLAnchorElement; section: HTMLElement } => !!entry.section);
+if (head && spied.length) {
+  let current: HTMLElement | null | undefined;
+  const pick = () => {
+    const bar = head.getBoundingClientRect().bottom + 1;
+    const hit = spied.find(({ section }) => {
+      const box = section.getBoundingClientRect();
+      return box.top <= bar && box.bottom > bar;
+    });
+    const section = hit?.section ?? null;
+    if (section === current) return;
+    current = section;
+    for (const { link, section: own } of spied) {
+      if (own === section) link.setAttribute('aria-current', 'location');
+      else link.removeAttribute('aria-current');
+    }
+  };
+  let queued = false;
+  window.addEventListener('scroll', () => {
+    if (queued) return;
+    queued = true;
+    requestAnimationFrame(() => { queued = false; pick(); });
+  }, { passive: true });
+  window.addEventListener('resize', pick);
+  pick();
+}
