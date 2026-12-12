@@ -57,8 +57,11 @@ ul,ol{margin:0;padding:0}
 /* ---------- buttons ---------- */
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:10px 18px;border-radius:12px;border:0;font:900 16px/1.1 var(--display);text-decoration:none;cursor:pointer;color:var(--ink);background:none;text-align:center}
 .btn-lg{min-height:54px;padding:14px 24px;font-size:17px}
-.btn-gold{background:var(--gold);color:#15171A}
-.btn-gold:hover{background:color-mix(in oklab,var(--gold) 88%,#fff)}
+/* Gold buttons share the header button's gloss, a little flatter (owner, December 12). */
+.btn-gold{position:relative;color:#1A1407;background:linear-gradient(180deg,#F8DF92 0%,#EFC95E 48%,#E7BB46 52%,#EBC151 100%);border:1px solid rgba(255,248,220,.7);box-shadow:inset 0 1px 0 rgba(255,255,255,.75),inset 0 -6px 10px -8px rgba(140,92,8,.6),0 2px 0 #C3962C,0 6px 14px -8px rgba(4,20,30,.45);transition:transform .12s ease,box-shadow .12s ease,filter .12s ease}
+.btn-gold:hover{filter:brightness(1.04);transform:translateY(-1px);box-shadow:inset 0 1px 0 rgba(255,255,255,.85),inset 0 -8px 12px -8px rgba(140,92,8,.7),0 3px 0 #C3962C,0 10px 18px -10px rgba(4,20,30,.5)}
+.btn-gold:active{transform:translateY(1px);box-shadow:inset 0 1px 0 rgba(255,255,255,.7),inset 0 -6px 10px -8px rgba(140,92,8,.6),0 1px 0 #C3962C,0 4px 8px -6px rgba(4,20,30,.4)}
+@media(prefers-reduced-motion:reduce){.btn-gold{transition:none}.btn-gold:hover,.btn-gold:active{transform:none}}
 .btn-line{border:2px solid var(--teal);color:var(--teal)}
 .btn-line:hover{background:color-mix(in oklab,var(--teal) 8%,transparent)}
 .btn-quiet{color:var(--teal);text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:5px;padding-inline:6px}
