@@ -14,7 +14,7 @@ interface Props {
 }
 const { open = false, extended = false } = Astro.props;
 // Bold where it matters (owner, December 13); the script restores this same markup on Start over.
-const hint = 'Fill in required fields <span class="req">*</span><br />This button will open an <strong>email to Mike</strong>, the Head Ranger, for you to review and <strong>send</strong>.';
+const hint = 'Fill in required fields <span class="req">*</span>';
 ---
 <div class="planner">
   <div class="route" aria-hidden="true">
@@ -71,8 +71,20 @@ const hint = 'Fill in required fields <span class="req">*</span><br />This butto
             )}
           </div>
           <div class="q">
-            <label for="date" class="q-label"><span class="q-n">4</span>When’s the big day?<span class="req" aria-hidden="true">*</span></label>
-            <input id="date" name="date" type="date" aria-required="true" />
+            <label for="date-btn" class="q-label"><span class="q-n">4</span>When’s the big day?<span class="req" aria-hidden="true">*</span></label>
+            <!-- An Apple-style wheel picker (owner, December 13): month, day and year spin into place. -->
+            <div class="date-field">
+              <input type="hidden" id="date" name="date" />
+              <button type="button" class="date-btn" id="date-btn" aria-required="true" aria-expanded="false" aria-controls="date-wheels">Pick a date</button>
+              <div class="wheel-pop" id="date-wheels" role="group" aria-label="Choose a date" hidden>
+                <div class="wheels">
+                  <div class="wheel" data-wheel="month" role="listbox" aria-label="Month" tabindex="0"></div>
+                  <div class="wheel" data-wheel="day" role="listbox" aria-label="Day" tabindex="0"></div>
+                  <div class="wheel" data-wheel="year" role="listbox" aria-label="Year" tabindex="0"></div>
+                </div>
+                <button type="button" class="btn btn-gold date-done">Done</button>
+              </div>
+            </div>
           </div>
         </div>
 
@@ -109,7 +121,10 @@ const hint = 'Fill in required fields <span class="req">*</span><br />This butto
         )}
 
         <div class="form-foot">
-          <button type="submit" class="btn btn-gold btn-lg plan-go" id="plan-go"><Icon name="mail" class="plan-go-icon" />Continue to email</button>
+          <div class="go-row">
+            <button type="submit" class="btn btn-gold btn-lg plan-go" id="plan-go"><Icon name="mail" class="plan-go-icon" />Continue to email</button>
+            <p class="go-note">This button will open an <strong>email to Mike</strong>, the Head Ranger, for you to review and <strong>send</strong>.</p>
+          </div>
           <p class="form-hint" id="form-hint" set:html={hint} />
         </div>
       </form>

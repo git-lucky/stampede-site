@@ -174,6 +174,22 @@ ul,ol{margin:0;padding:0}
 @media(min-width:900px){.plan-form>.q-row:first-of-type{grid-template-columns:repeat(3,minmax(0,1fr))}}
 input[type=number],input[type=text],input[type=date],textarea{width:100%;min-height:52px;padding:12px 14px;border-radius:12px;border:1.5px solid color-mix(in oklab,var(--teal) 30%,transparent);background:#fff;font:400 17px/1.4 var(--text);color:var(--ink)}
 textarea{resize:vertical}
+/* Date: a field-styled button that opens three iPhone-style wheels. */
+.date-field{position:relative}
+.date-btn{width:100%;min-height:52px;padding:12px 14px;border-radius:12px;border:1.5px solid color-mix(in oklab,var(--teal) 30%,transparent);background:#fff;font:400 17px/1.4 var(--text);color:var(--ink-2);text-align:left;cursor:pointer}
+.date-btn.has-date{color:var(--ink)}
+.date-btn[aria-expanded="true"]{border-color:var(--teal)}
+.date-btn:focus-visible{outline:3px solid var(--teal);outline-offset:1px}
+.wheel-pop{position:absolute;right:0;top:calc(100% + 8px);z-index:20;width:min(340px,92vw);padding:14px;border-radius:20px;background:var(--print);border:1px solid var(--line);box-shadow:0 26px 50px -24px rgba(4,20,30,.6);display:grid;gap:12px}
+.wheels{position:relative;display:grid;grid-template-columns:1.6fr .8fr 1fr;gap:4px;height:200px}
+.wheels::before{content:"";position:absolute;left:0;right:0;top:80px;height:40px;border-radius:10px;background:color-mix(in oklab,var(--gold) 28%,transparent);pointer-events:none}
+.wheel{position:relative;height:200px;overflow-y:auto;scroll-snap-type:y mandatory;padding-block:80px;scrollbar-width:none;-webkit-mask-image:linear-gradient(180deg,transparent,#000 28%,#000 72%,transparent);mask-image:linear-gradient(180deg,transparent,#000 28%,#000 72%,transparent);outline:none;border-radius:10px}
+.wheel::-webkit-scrollbar{display:none}
+.wheel:focus-visible{box-shadow:inset 0 0 0 2px var(--teal)}
+.wheel-item{height:40px;display:grid;place-items:center;scroll-snap-align:center;font:800 17px/1 var(--display);color:var(--ink-2);cursor:pointer;user-select:none}
+.wheel-item[aria-selected="true"]{color:var(--teal-deep);font-weight:900}
+.date-done{justify-self:end;min-height:42px;padding:8px 22px}
+@media(max-width:560px){.wheel-pop{left:0;right:auto}}
 input:focus-visible,textarea:focus-visible{outline:3px solid var(--teal);outline-offset:1px}
 input[aria-invalid=true]{border-color:var(--red)}
 .err{margin-top:8px;color:var(--red);font-size:14.5px}
@@ -192,7 +208,9 @@ input[aria-invalid=true]{border-color:var(--red)}
 /* Continue to email waits quietly, then lights up once all three answers are in. */
 .plan-go{opacity:.6;filter:saturate(.6);gap:10px}
 .plan-go-icon{font-size:20px;color:var(--teal-deep)}
-.form-hint strong{color:var(--ink);font-weight:800}
+.form-hint strong,.go-note strong{color:var(--ink);font-weight:800}
+.go-row{display:flex;flex-wrap:wrap;align-items:center;gap:12px 20px}
+.go-note{margin:0;max-width:34em;font-size:15px;line-height:1.5;color:var(--ink-2)}
 .req{color:#B4552D;font-weight:900;margin-left:-6px}
 .form-hint .req{margin-left:0}
 .plan-go.is-ready{opacity:1;filter:none;animation:plan-ready 1.6s ease-out 1}

@@ -26,12 +26,6 @@ if (planForm) {
   const QUESTIONS = ['style', 'group', 'city', 'date'] as const;
   type Question = (typeof QUESTIONS)[number];
   const NAMES: Record<Question, string> = { style: 'what we take care of', group: 'size of the stampede', city: 'the city', date: 'the date' };
-  // No dates in the past; today is the visitor's local date.
-  const dateInput = form.elements.namedItem('date') as HTMLInputElement | null;
-  if (dateInput) {
-    const now = new Date();
-    dateInput.min = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
-  }
   const runner = route.querySelector<HTMLElement>('.runner');
   const goButton = document.getElementById('plan-go');
   // Atlas walks in place while someone fills in the current question, then strolls to the next
@@ -186,7 +180,7 @@ if (planForm) {
       }
       hint.classList.add('warn');
       hint.textContent = 'Still to answer: ' + missing.map((q) => NAMES[q]).join(', ') + '.';
-      form.querySelector<HTMLElement>(`[name="${missing[0]}"]`)?.focus();
+      (missing[0] === 'date' ? document.getElementById('date-btn') : form.querySelector<HTMLElement>(`[name="${missing[0]}"]`))?.focus();
       return;
     }
     summary.innerHTML = summaryRows().map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('');
@@ -207,6 +201,7 @@ if (planForm) {
   });
   document.querySelector('[data-restart]')?.addEventListener('click', () => {
     form.reset();
+    resetDate();
     committed.clear();
     groupErr.hidden = true;
     groupInput.removeAttribute('aria-invalid');
@@ -340,5 +335,128 @@ if (planForm) {
       else if (e.key === 'Escape') show([]);
     });
     cityInput.addEventListener('blur', () => window.setTimeout(() => show([]), 120));
+  }
+
+  // The date wheels: three scroll-snapped columns (month, day, year) under the date button, like the
+  // iPhone's picker. The chosen date lands in the hidden "date" input as YYYY-MM-DD; Done completes
+  // the answer, so Atlas walks on. No dates before today (the visitor's local date).
+  const dateHidden = form.elements.namedItem('date') as HTMLInputElement;
+  const dateBtn = document.getElementById('date-btn') as HTMLButtonElement | null;
+  const datePop = document.getElementById('date-wheels') as HTMLElement | null;
+  function resetDate() {
+    if (dateBtn) dateBtn.textContent = 'Pick a date';
+    dateBtn?.classList.remove('has-date');
+  }
+  if (dateBtn && datePop) {
+    const ROW = 40;
+    const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+    const years = [0, 1, 2].map((n) => today.getFullYear() + n);
+    const wheel = (k: string) => datePop.querySelector<HTMLElement>(`[data-wheel="${k}"]`)!;
+    const wheels = { month: wheel('month'), day: wheel('day'), year: wheel('year') };
+    const pick = { month: today.getMonth(), day: today.getDate() - 1, year: 0 };
+    const daysIn = (y: number, m: number) => new Date(y, m + 1, 0).getDate();
+    const fill = (el: HTMLElement, labels: string[]) => {
+      el.replaceChildren(
+        ...labels.map((label, i) => {
+          const li = document.createElement('div');
+          li.className = 'wheel-item';
+          li.setAttribute('role', 'option');
+          li.textContent = label;
+          li.addEventListener('click', () => go(el, i));
+          return li;
+        }),
+      );
+    };
+    fill(wheels.month, MONTHS);
+    fill(wheels.year, years.map(String));
+    const fillDays = () => {
+      const n = daysIn(years[pick.year], pick.month);
+      if (wheels.day.children.length !== n) fill(wheels.day, Array.from({ length: n }, (_, i) => String(i + 1)));
+      if (pick.day > n - 1) pick.day = n - 1;
+    };
+    fillDays();
+    const mark = () => {
+      for (const [k, el] of Object.entries(wheels)) {
+        const at = pick[k as keyof typeof pick];
+        [...el.children].forEach((li, i) => li.setAttribute('aria-selected', String(i === at)));
+      }
+    };
+    const go = (el: HTMLElement, i: number, smooth = true) => el.scrollTo({ top: i * ROW, behavior: smooth ? 'smooth' : 'instant' });
+    const chosen = () => new Date(years[pick.year], pick.month, pick.day + 1);
+    // Never before today: a month and day already past this year means next year (March, picked in
+    // December, is next March); anything still in the past becomes today. Checked on Done only, so
+    // spinning one wheel never throws the others.
+    const clamp = () => {
+      if (chosen() >= today) return;
+      if (pick.year < years.length - 1) pick.year += 1;
+      fillDays();
+      if (chosen() < today) {
+        pick.year = 0;
+        pick.month = today.getMonth();
+        fillDays();
+        pick.day = today.getDate() - 1;
+      }
+      for (const [k, el] of Object.entries(wheels)) go(el, pick[k as keyof typeof pick], false);
+      mark();
+    };
+    const settle = (k: keyof typeof pick) => {
+      const el = wheels[k];
+      const i = Math.max(0, Math.min(el.children.length - 1, Math.round(el.scrollTop / ROW)));
+      if (pick[k] === i) return;
+      pick[k] = i;
+      if (k !== 'day') {
+        fillDays();
+        go(wheels.day, pick.day, false);
+      }
+      mark();
+    };
+    for (const k of Object.keys(wheels) as (keyof typeof pick)[]) {
+      const el = wheels[k];
+      let t = 0;
+      el.addEventListener('scroll', () => {
+        window.clearTimeout(t);
+        t = window.setTimeout(() => settle(k), 90);
+      }, { passive: true });
+      el.addEventListener('keydown', (e) => {
+        if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return;
+        e.preventDefault();
+        const next = Math.max(0, Math.min(el.children.length - 1, pick[k] + (e.key === 'ArrowDown' ? 1 : -1)));
+        go(el, next);
+      });
+    }
+    const label = (d: Date) => d.toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' });
+    const open = (show: boolean) => {
+      datePop.hidden = !show;
+      dateBtn.setAttribute('aria-expanded', String(show));
+      if (show) {
+        mark();
+        for (const [k, el] of Object.entries(wheels)) go(el, pick[k as keyof typeof pick], false);
+        walk(1200);
+        wheels.month.focus({ preventScroll: true });
+      }
+    };
+    dateBtn.addEventListener('click', () => open(datePop.hidden));
+    datePop.querySelector('.date-done')?.addEventListener('click', () => {
+      clamp();
+      const d = chosen();
+      dateHidden.value = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+      dateBtn.textContent = label(d);
+      dateBtn.classList.add('has-date');
+      open(false);
+      dateBtn.focus();
+      committed.add('date');
+      paintRoute();
+    });
+    datePop.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        open(false);
+        dateBtn.focus();
+      }
+    });
+    document.addEventListener('click', (e) => {
+      if (!datePop.hidden && !(e.target as Element).closest('.date-field')) open(false);
+    });
   }
 }
