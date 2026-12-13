@@ -151,8 +151,13 @@ ul,ol{margin:0;padding:0}
 .runner{position:absolute;left:calc(var(--p) * 100%);top:0;width:64px;translate:-50% 0;transform-origin:50% 100%;transition:left 1.6s cubic-bezier(.45,.05,.35,1);z-index:1}
 /* Atlas walks in place while a question is being filled in, and keeps walking as he strolls on. */
 .runner.walking{animation:atlas-walk .44s ease-in-out infinite}
+/* A question ahead is answered but the one beside him isn't: he dances at his stop until the path clears. */
+.runner.dancing{animation:atlas-dance .8s ease-in-out infinite}
+@keyframes atlas-dance{0%,100%{transform:translateY(0) rotate(0) scaleX(1)}20%{transform:translateY(-12px) rotate(-12deg) scaleX(1)}40%{transform:translateY(0) rotate(0) scaleX(1)}50%{transform:translateY(0) rotate(0) scaleX(-1)}70%{transform:translateY(-12px) rotate(12deg) scaleX(-1)}90%{transform:translateY(0) rotate(0) scaleX(-1)}}
+/* When the gap fills he zooms across every stop it opened. */
+.route.zoom .runner,.route.zoom .route-line::after{transition-duration:.75s}
 @keyframes atlas-walk{0%,100%{transform:translateY(0) rotate(-4deg)}25%{transform:translateY(-5px) rotate(0)}50%{transform:translateY(0) rotate(4deg)}75%{transform:translateY(-5px) rotate(0)}}
-@media(prefers-reduced-motion:reduce){.runner{transition:none}.runner.walking{animation:none}}
+@media(prefers-reduced-motion:reduce){.runner{transition:none}.runner.walking,.runner.dancing{animation:none}}
 .route-status{margin-top:2px;text-align:center;font:900 14px/1.4 var(--display);color:var(--ink-2)}
 
 .plan-form{margin-top:26px;display:grid;gap:30px}

@@ -19,7 +19,7 @@ const hint = 'Fill in required fields <span class="req">*</span>';
 <div class="planner">
   <div class="route" aria-hidden="true">
     <span class="route-line"></span>
-    <span class="cp" data-cp="0"><span class="cp-box"></span><span class="cp-label">Style</span></span>
+    <span class="cp" data-cp="0"><span class="cp-box"></span><span class="cp-label">Hunt</span></span>
     <span class="cp" data-cp="1"><span class="cp-box"></span><span class="cp-label">Group</span></span>
     <span class="cp" data-cp="2"><span class="cp-box"></span><span class="cp-label">City</span></span>
     <span class="cp" data-cp="3"><span class="cp-box"></span><span class="cp-label">Date</span></span>
@@ -34,7 +34,7 @@ const hint = 'Fill in required fields <span class="req">*</span>';
       <svg class="planner-chevron" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>
     </summary>
     <div class="planner-body">
-      <form class="plan-form" id="plan-form" novalidate data-hint={hint} data-email={contact.email} data-presets={extended ? 'url' : undefined} data-cities={JSON.stringify(priorityCities.map((c) => `${c.name}, ${c.state}`))}>
+      <form class="plan-form" id="plan-form" novalidate data-hint={hint} data-email={contact.email} data-presets={extended ? 'url' : undefined} data-places="/us-places.txt" data-cities={JSON.stringify(priorityCities.map((c) => `${c.name}, ${c.state}`))}>
         <fieldset class="q" aria-required="true">
           <legend><span class="q-n">1</span>What can we take care of for the team hunt?<span class="req" aria-hidden="true">*</span></legend>
           <div class="opts opts-cards">

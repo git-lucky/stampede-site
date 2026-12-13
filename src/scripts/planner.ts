@@ -24,6 +24,8 @@ if (planForm) {
   // Stampede is team building only (owner, December 12), so there is no occasion question.
   // The date is required (owner, December 13); only the note is optional.
   const QUESTIONS = ['style', 'group', 'city', 'date'] as const;
+  // What each checkpoint on the route reads, in question order.
+  const STOPS = ['the hunt', 'the group', 'the city', 'the date'];
   type Question = (typeof QUESTIONS)[number];
   const NAMES: Record<Question, string> = { style: 'what we take care of', group: 'size of the stampede', city: 'the city', date: 'the date' };
   const runner = route.querySelector<HTMLElement>('.runner');
@@ -74,12 +76,27 @@ if (planForm) {
     QUESTIONS.forEach((q, i) => route.querySelector(`[data-cp="${i}"]`)?.classList.toggle('done', a[q]));
     route.querySelector(`[data-cp="${QUESTIONS.length}"]`)?.classList.toggle('done', finished);
     // One checkpoint along for each answered question; the flag once the request is ready.
-    const at = finished ? QUESTIONS.length : count;
-    if (lastAt >= 0 && at !== lastAt) walk(1700);
+    // Atlas only moves along a clear path: he stops at the first stop still unchecked, however
+    // many are checked beyond it. Checked stops ahead of him while he waits make him dance in
+    // place, and once the gap fills he zooms across all of them at once.
+    const open = QUESTIONS.findIndex((q) => !a[q]);
+    const at = finished ? QUESTIONS.length : open < 0 ? QUESTIONS.length : open;
+    const blocked = !finished && open >= 0 && count > open;
+    runner?.classList.toggle('dancing', blocked);
+    if (lastAt >= 0 && at !== lastAt) {
+      route.classList.toggle('zoom', Math.abs(at - lastAt) > 1);
+      walk(Math.abs(at - lastAt) > 1 ? 900 : 1700);
+    }
     lastAt = at;
     route.style.setProperty('--p', String(at / QUESTIONS.length));
     goButton?.classList.toggle('is-ready', count === QUESTIONS.length);
-    status.textContent = finished ? 'Request ready to send' : count === QUESTIONS.length ? 'All four answered. Ready to continue.' : `${count} of ${QUESTIONS.length} answered`;
+    status.textContent = finished
+      ? 'Request ready to send'
+      : count === QUESTIONS.length
+        ? 'All four answered. Ready to continue.'
+        : blocked
+          ? `${count} of ${QUESTIONS.length} answered. Atlas is waiting on ${STOPS[open]}.`
+          : `${count} of ${QUESTIONS.length} answered`;
     if (count === QUESTIONS.length && hint.classList.contains('warn')) {
       hint.classList.remove('warn');
       hint.textContent = 'Ready when you are.';
@@ -239,8 +256,8 @@ if (planForm) {
   }
   paintRoute();
 
-  // City suggestions as you type: featured cities first, then any US city from Open-Meteo's free
-  // geocoder (the same lookup the cities page and the HuntStack demo use). Picking one fills in
+  // City suggestions as you type: featured cities first, then the bundled US places, then
+  // Open-Meteo's free geocoder for smaller towns (the same lookup the cities page and the HuntStack demo use). Picking one fills in
   // "City, ST" and completes the answer, so Atlas walks on.
   const cityInput = form.elements.namedItem('city') as HTMLInputElement | null;
   const cityList = document.getElementById('city-suggest') as HTMLUListElement | null;
@@ -294,10 +311,32 @@ if (planForm) {
       [...cityList.children].forEach((li, j) => li.setAttribute('aria-selected', String(j === i)));
       if (i >= 0) cityInput.setAttribute('aria-activedescendant', `city-suggest-${i}`);
     };
+    // Every US place of 3,000 people or more ships with the site (public/us-places.txt, largest
+    // first), fetched the first time the box is used, so suggestions work even where the geocoder
+    // below cannot be reached.
+    let places: string[] = [];
+    let placesLoad: Promise<void> | null = null;
+    const loadPlaces = () =>
+      (placesLoad ??= fetch(form.dataset.places || '/us-places.txt')
+        .then((r) => (r.ok ? r.text() : ''))
+        .then((t) => {
+          places = t.split('\n').filter((l) => l && !l.startsWith('#'));
+        })
+        .catch(() => {}));
+    cityInput.addEventListener('focus', () => void loadPlaces(), { once: true });
     const search = async (raw: string) => {
       const q = norm(raw);
-      const local = featured.filter((c) => norm(c).startsWith(q));
+      await loadPlaces();
+      if (norm(cityInput.value) !== q) return;
+      const seenLocal = new Set<string>();
+      const local = [...featured, ...places].filter((c) => {
+        const k = norm(c);
+        if (!k.startsWith(q) || seenLocal.has(k)) return false;
+        seenLocal.add(k);
+        return true;
+      });
       show(local);
+      if (local.length >= 6) return;
       if (q.length < 2) return;
       lookup?.abort();
       lookup = new AbortController();
@@ -318,7 +357,7 @@ if (planForm) {
         }
         show([...local, ...more]);
       } catch {
-        // No lookup: the featured matches stay, and the city is taken as typed.
+        // No lookup: the bundled matches stay, and the city is taken as typed.
       } finally {
         window.clearTimeout(stop);
       }
