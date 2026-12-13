@@ -77,12 +77,15 @@ if (planForm) {
     route.querySelector(`[data-cp="${QUESTIONS.length}"]`)?.classList.toggle('done', finished);
     // One checkpoint along for each answered question; the flag once the request is ready.
     // Atlas only moves along a clear path: he stops at the first stop still unchecked, however
-    // many are checked beyond it. Checked stops ahead of him while he waits make him dance in
-    // place, and once the gap fills he zooms across all of them at once.
+    // many are checked beyond it. Checked stops further on make him dance in place; once the gap
+    // fills he zooms across all of them at once.
     const open = QUESTIONS.findIndex((q) => !a[q]);
     const at = finished ? QUESTIONS.length : open < 0 ? QUESTIONS.length : open;
     const blocked = !finished && open >= 0 && count > open;
-    runner?.classList.toggle('dancing', blocked);
+    // With the very next stop already checked he stops dancing and crouches, ready to dash.
+    const ready = blocked && open + 1 < QUESTIONS.length && a[QUESTIONS[open + 1]];
+    runner?.classList.toggle('dancing', blocked && !ready);
+    runner?.classList.toggle('ready', ready);
     if (lastAt >= 0 && at !== lastAt) {
       route.classList.toggle('zoom', Math.abs(at - lastAt) > 1);
       walk(Math.abs(at - lastAt) > 1 ? 900 : 1700);
