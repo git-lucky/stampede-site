@@ -3,7 +3,8 @@
 // He moves only when an answer is complete: a style picked, the group box left with a valid
 // number, a city picked from the suggestions or the city box left filled in, a date chosen.
 // Submitting builds an email draft to Mike with the answers and opens it in the visitor's
-// email app (mailto:), the same no-backend mechanism the previous /plan/ page used.
+// email app (mailto:) when they press the button for it, the same no-backend mechanism the
+// previous /plan/ page used.
 const planForm = document.getElementById('plan-form') as HTMLFormElement | null;
 
 if (planForm) {
@@ -17,10 +18,8 @@ if (planForm) {
   const groupErr = $<HTMLElement>('group-err');
   const result = $<HTMLElement>('result');
   const summary = $<HTMLElement>('summary');
-  const copyMsg = $<HTMLElement>('copy-msg');
   const sendLink = $<HTMLAnchorElement>('send-email');
   const email = form.dataset.email || 'mike@stampede.quest';
-  const defaultHint = form.dataset.hint || '';
   // Stampede is team building only (owner, December 12), so there is no occasion question.
   // The date is required (owner, December 13); only the note is optional.
   const QUESTIONS = ['style', 'group', 'city', 'date'] as const;
@@ -34,6 +33,32 @@ if (planForm) {
   // checkpoint once it is answered (owner, December 13). Reduce Motion keeps him still (CSS).
   let walkTimer = 0;
   let lastAt = -1;
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+  let chargeTimers: number[] = [];
+  const stopCharge = () => {
+    chargeTimers.forEach((t) => window.clearTimeout(t));
+    chargeTimers = [];
+    runner?.classList.remove('charging');
+    route.classList.remove('charge-run');
+  };
+  const chargeTo = (at: number) => {
+    stopCharge();
+    window.clearTimeout(walkTimer);
+    runner?.classList.remove('walking', 'dancing', 'ready');
+    runner?.classList.add('charging');
+    route.classList.remove('zoom');
+    chargeTimers = [
+      window.setTimeout(() => {
+        runner?.classList.remove('charging');
+        route.classList.add('charge-run');
+        route.style.setProperty('--p', String(at / QUESTIONS.length));
+      }, 650),
+      window.setTimeout(() => {
+        route.classList.remove('charge-run');
+        chargeTimers = [];
+      }, 650 + 1900),
+    ];
+  };
   const walk = (ms: number) => {
     if (!runner) return;
     runner.classList.add('walking');
@@ -86,12 +111,19 @@ if (planForm) {
     const ready = blocked && open + 1 < QUESTIONS.length && a[QUESTIONS[open + 1]];
     runner?.classList.toggle('dancing', blocked && !ready);
     runner?.classList.toggle('ready', ready);
-    if (lastAt >= 0 && at !== lastAt) {
-      route.classList.toggle('zoom', Math.abs(at - lastAt) > 1);
-      walk(Math.abs(at - lastAt) > 1 ? 900 : 1700);
+    // The answer that clears his path to the finish: he winds up first, then runs, slow at the
+    // start and faster all the way to the flag.
+    const charge = lastAt >= 0 && lastAt < QUESTIONS.length && at === QUESTIONS.length && !reduceMotion.matches;
+    if (charge) chargeTo(at);
+    else {
+      if (lastAt >= 0 && at !== lastAt) {
+        stopCharge();
+        route.classList.toggle('zoom', Math.abs(at - lastAt) > 1);
+        walk(Math.abs(at - lastAt) > 1 ? 900 : 1700);
+      }
+      if (!chargeTimers.length) route.style.setProperty('--p', String(at / QUESTIONS.length));
     }
     lastAt = at;
-    route.style.setProperty('--p', String(at / QUESTIONS.length));
     goButton?.classList.toggle('is-ready', count === QUESTIONS.length);
     status.textContent = finished
       ? 'Request ready to send'
@@ -153,7 +185,7 @@ if (planForm) {
     const d = new FormData(form);
     const text = (key: string) => String(d.get(key) || '').trim();
     const rows: [string, string][] = [
-      ['Style', text('style')],
+      ['Hunt', text('style')],
       ['Group', `About ${Number(d.get('group'))} people`],
       ['City', text('city')],
     ];
@@ -183,7 +215,6 @@ if (planForm) {
     plannerFields.open = true;
     result.hidden = true;
     form.hidden = false;
-    copyMsg.textContent = '';
     paintRoute(false);
   }
 
@@ -211,35 +242,14 @@ if (planForm) {
     paintRoute(true);
     result.focus({ preventScroll: true });
     result.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'center' });
-    // Hand the request to the visitor's email app. Nothing is sent until they press Send.
-    window.location.href = draft;
+    // Nothing opens by itself (owner, December 13): the visitor reviews the request and presses
+    // "Open email to Mike" to hand it to their email app. Nothing is sent until they press Send.
   });
 
   document.querySelector('[data-edit]')?.addEventListener('click', () => {
     showForm();
     form.querySelector('input')?.focus();
   });
-  document.querySelector('[data-restart]')?.addEventListener('click', () => {
-    form.reset();
-    resetDate();
-    committed.clear();
-    groupErr.hidden = true;
-    groupInput.removeAttribute('aria-invalid');
-    hint.classList.remove('warn');
-    hint.innerHTML = defaultHint; // our own fixed markup from Planner.astro, never visitor text
-    showForm();
-    form.querySelector('input')?.focus();
-  });
-  document.querySelector('[data-copy-summary]')?.addEventListener('click', async () => {
-    const text = `Stampede hunt request (to ${email})\n` + summaryRows().map(([k, v]) => `${k}: ${v}`).join('\n');
-    try {
-      await navigator.clipboard.writeText(text);
-      copyMsg.textContent = 'Summary copied.';
-    } catch {
-      copyMsg.textContent = 'Copying is blocked in this window. Select the summary above and copy it by hand.';
-    }
-  });
-
   // /plan/ links from city pages and the old site carry ?city=, ?style= (or ?package=)
   if (form.dataset.presets === 'url') {
     const params = new URLSearchParams(location.search);
@@ -385,10 +395,6 @@ if (planForm) {
   const dateHidden = form.elements.namedItem('date') as HTMLInputElement;
   const dateBtn = document.getElementById('date-btn') as HTMLButtonElement | null;
   const datePop = document.getElementById('date-wheels') as HTMLElement | null;
-  function resetDate() {
-    if (dateBtn) dateBtn.textContent = 'Pick a date';
-    dateBtn?.classList.remove('has-date');
-  }
   if (dateBtn && datePop) {
     const ROW = 40;
     const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];

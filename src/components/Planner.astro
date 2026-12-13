@@ -34,7 +34,7 @@ const hint = 'Fill in required fields <span class="req">*</span>';
       <svg class="planner-chevron" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>
     </summary>
     <div class="planner-body">
-      <form class="plan-form" id="plan-form" novalidate data-hint={hint} data-email={contact.email} data-presets={extended ? 'url' : undefined} data-places="/us-places.txt" data-cities={JSON.stringify(priorityCities.map((c) => `${c.name}, ${c.state}`))}>
+      <form class="plan-form" id="plan-form" novalidate data-email={contact.email} data-presets={extended ? 'url' : undefined} data-places="/us-places.txt" data-cities={JSON.stringify(priorityCities.map((c) => `${c.name}, ${c.state}`))}>
         <fieldset class="q" aria-required="true">
           <legend><span class="q-n">1</span>What can we take care of for the team hunt?<span class="req" aria-hidden="true">*</span></legend>
           <div class="opts opts-cards">
@@ -123,7 +123,7 @@ const hint = 'Fill in required fields <span class="req">*</span>';
         <div class="form-foot">
           <div class="go-row">
             <button type="submit" class="btn btn-gold btn-lg plan-go" id="plan-go"><Icon name="mail" class="plan-go-icon" />Continue to email</button>
-            <p class="go-note">This button will open an <strong>email to Mike</strong>, the Head Ranger, for you to review and <strong>send</strong>.</p>
+            <p class="go-note">Next you’ll review your request, then open an <strong>email to Mike</strong>, the Head Ranger, and <strong>send</strong> it.</p>
           </div>
           <p class="form-hint" id="form-hint" set:html={hint} />
         </div>
@@ -133,16 +133,13 @@ const hint = 'Fill in required fields <span class="req">*</span>';
         <img class="result-mascot" src="/img/atlas-celebrate-clean.webp" width="465" height="560" alt="Atlas the elephant celebrating with both arms up." loading="lazy" />
         <div class="result-body">
           <h3 id="result-title">Your request is ready</h3>
-          <p class="demo-note">Your email app should open with this request to {contact.email}. Review it, then press Send.</p>
+          <p class="demo-note">Check your answers, then open the email. It goes to {contact.email} once you press Send.</p>
           <dl class="summary" id="summary"></dl>
           <div class="result-actions">
-            <a class="btn btn-gold" id="send-email" href={`mailto:${contact.email}`}>Open the email again</a>
-            <button type="button" class="btn btn-line" data-copy-summary>Copy summary</button>
+            <a class="btn btn-gold plan-go is-ready" id="send-email" href={`mailto:${contact.email}`}><Icon name="mail" class="plan-go-icon" />Open email to Mike</a>
             <button type="button" class="btn btn-quiet" data-edit>Change answers</button>
-            <button type="button" class="btn btn-quiet" data-restart>Start over</button>
           </div>
-          <p class="send-help">If your email app didn’t open, copy your details and email <a href={`mailto:${contact.email}`}>{contact.email}</a>.</p>
-          <p class="copy-msg" id="copy-msg" aria-live="polite"></p>
+          <p class="send-help">If your email app doesn’t open, email your answers to <a href={`mailto:${contact.email}`}>{contact.email}</a>.</p>
         </div>
       </div>
     </div>
