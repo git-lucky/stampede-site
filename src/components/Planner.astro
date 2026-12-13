@@ -14,7 +14,7 @@ interface Props {
 }
 const { open = false, extended = false } = Astro.props;
 // Bold where it matters (owner, December 13); the script restores this same markup on Start over.
-const hint = 'Fill in required fields <span class="req">*</span><br />This button will open an email to Mike, the Head Ranger, for you to review and <strong>send</strong>.';
+const hint = 'Fill in required fields <span class="req">*</span><br />This button will open an <strong>email to Mike</strong>, the Head Ranger, for you to review and <strong>send</strong>.';
 ---
 <div class="planner">
   <div class="route" aria-hidden="true">
@@ -22,14 +22,15 @@ const hint = 'Fill in required fields <span class="req">*</span><br />This butto
     <span class="cp" data-cp="0"><span class="cp-box"></span><span class="cp-label">Style</span></span>
     <span class="cp" data-cp="1"><span class="cp-box"></span><span class="cp-label">Group</span></span>
     <span class="cp" data-cp="2"><span class="cp-box"></span><span class="cp-label">City</span></span>
-    <span class="cp cp-flag" data-cp="3"><Icon name="flag" class="cp-box" /><span class="cp-label">Ready</span></span>
+    <span class="cp" data-cp="3"><span class="cp-box"></span><span class="cp-label">Date</span></span>
+    <span class="cp cp-flag" data-cp="4"><Icon name="flag" class="cp-box" /><span class="cp-label">Ready</span></span>
     <img class="runner" src="/img/atlas-running-compass.webp" width="192" height="192" alt="" />
   </div>
-  <p class="route-status" aria-live="polite" id="route-status">0 of 3 answered</p>
+  <p class="route-status" aria-live="polite" id="route-status">0 of 4 answered</p>
 
   <details class="planner-fields" id="planner-fields" open={open}>
     <summary class="planner-toggle">
-      <span><strong>Tell us about your group</strong><span class="planner-toggle-note">Three quick questions to get started.</span></span>
+      <span><strong>Tell us about your group</strong><span class="planner-toggle-note">Four quick questions to get started.</span></span>
       <svg class="planner-chevron" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>
     </summary>
     <div class="planner-body">
@@ -69,16 +70,16 @@ const hint = 'Fill in required fields <span class="req">*</span><br />This butto
               </div>
             )}
           </div>
+          <div class="q">
+            <label for="date" class="q-label"><span class="q-n">4</span>When’s the big day?<span class="req" aria-hidden="true">*</span></label>
+            <input id="date" name="date" type="date" aria-required="true" />
+          </div>
         </div>
 
         {extended ? (
           <details class="extras">
-            <summary><span aria-hidden="true">+</span> Add a date, a note or your details <small>optional</small></summary>
+            <summary><span aria-hidden="true">+</span> Add a note or your details <small>optional</small></summary>
             <div class="q-row">
-              <div class="q">
-                <label for="date" class="q-label">Preferred date</label>
-                <input id="date" name="date" type="date" />
-              </div>
               <div class="q">
                 <label for="company" class="q-label">Company</label>
                 <input id="company" name="company" type="text" autocomplete="organization" maxlength="150" />
@@ -99,16 +100,10 @@ const hint = 'Fill in required fields <span class="req">*</span><br />This butto
           </details>
         ) : (
           <details class="extras">
-            <summary><span aria-hidden="true">+</span> Add a date or a note <small>optional</small></summary>
-            <div class="q-row">
-              <div class="q">
-                <label for="date" class="q-label">Preferred date</label>
-                <input id="date" name="date" type="date" />
-              </div>
-              <div class="q">
-                <label for="note" class="q-label">Anything we should know?</label>
-                <textarea id="note" name="note" rows="3" maxlength="3000" placeholder="A theme, a part of town, someone to celebrate"></textarea>
-              </div>
+            <summary><span aria-hidden="true">+</span> Add a note <small>optional</small></summary>
+            <div class="q q-note">
+              <label for="note" class="q-label">Anything we should know?</label>
+              <textarea id="note" name="note" rows="3" maxlength="3000" placeholder="A theme, a part of town, someone to celebrate"></textarea>
             </div>
           </details>
         )}

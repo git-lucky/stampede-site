@@ -1,7 +1,7 @@
 // Hunt planner (homepage #plan and /plan/).
-// Three required answers move Atlas along the route; the travelled line turns solid blue.
+// Four required answers move Atlas along the route; the travelled line turns solid blue.
 // He moves only when an answer is complete: a style picked, the group box left with a valid
-// number, a city picked from the suggestions or the city box left filled in.
+// number, a city picked from the suggestions or the city box left filled in, a date chosen.
 // Submitting builds an email draft to Mike with the answers and opens it in the visitor's
 // email app (mailto:), the same no-backend mechanism the previous /plan/ page used.
 const planForm = document.getElementById('plan-form') as HTMLFormElement | null;
@@ -22,9 +22,16 @@ if (planForm) {
   const email = form.dataset.email || 'mike@stampede.quest';
   const defaultHint = form.dataset.hint || '';
   // Stampede is team building only (owner, December 12), so there is no occasion question.
-  const QUESTIONS = ['style', 'group', 'city'] as const;
+  // The date is required (owner, December 13); only the note is optional.
+  const QUESTIONS = ['style', 'group', 'city', 'date'] as const;
   type Question = (typeof QUESTIONS)[number];
-  const NAMES: Record<Question, string> = { style: 'what we take care of', group: 'size of the stampede', city: 'the city' };
+  const NAMES: Record<Question, string> = { style: 'what we take care of', group: 'size of the stampede', city: 'the city', date: 'the date' };
+  // No dates in the past; today is the visitor's local date.
+  const dateInput = form.elements.namedItem('date') as HTMLInputElement | null;
+  if (dateInput) {
+    const now = new Date();
+    dateInput.min = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+  }
   const runner = route.querySelector<HTMLElement>('.runner');
   const goButton = document.getElementById('plan-go');
   // Atlas walks in place while someone fills in the current question, then strolls to the next
@@ -48,6 +55,7 @@ if (planForm) {
       style: !!d.get('style'),
       group: groupValid(),
       city: String(d.get('city') || '').trim() !== '',
+      date: String(d.get('date') || '') !== '',
     };
   };
   // An answer counts once it is complete (see the top of this file), not while it is being typed.
@@ -55,7 +63,12 @@ if (planForm) {
   const answered = (): Record<Question, boolean> => {
     const f = filled();
     for (const q of QUESTIONS) if (!f[q]) committed.delete(q);
-    return { style: f.style && committed.has('style'), group: f.group && committed.has('group'), city: f.city && committed.has('city') };
+    return {
+      style: f.style && committed.has('style'),
+      group: f.group && committed.has('group'),
+      city: f.city && committed.has('city'),
+      date: f.date && committed.has('date'),
+    };
   };
   const commit = (q: Question) => {
     if (filled()[q]) committed.add(q);
@@ -72,7 +85,7 @@ if (planForm) {
     lastAt = at;
     route.style.setProperty('--p', String(at / QUESTIONS.length));
     goButton?.classList.toggle('is-ready', count === QUESTIONS.length);
-    status.textContent = finished ? 'Request ready to send' : count === QUESTIONS.length ? 'All three answered. Ready to continue.' : `${count} of ${QUESTIONS.length} answered`;
+    status.textContent = finished ? 'Request ready to send' : count === QUESTIONS.length ? 'All four answered. Ready to continue.' : `${count} of ${QUESTIONS.length} answered`;
     if (count === QUESTIONS.length && hint.classList.contains('warn')) {
       hint.classList.remove('warn');
       hint.textContent = 'Ready when you are.';
@@ -133,7 +146,7 @@ if (planForm) {
     const date = text('date');
     if (date) {
       const [y, m, day] = date.split('-').map(Number);
-      rows.push(['Preferred date', new Date(y, m - 1, day).toLocaleDateString(undefined, { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' })]);
+      rows.push(['Date', new Date(y, m - 1, day).toLocaleDateString(undefined, { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' })]);
     }
     const note = text('note');
     if (note) rows.push(['Note', note]);
