@@ -37,11 +37,11 @@ const hint = 'Fill in required fields <span class="req">*</span>';
       <form class="plan-form" id="plan-form" novalidate data-hint={hint} data-email={contact.email} data-presets={extended ? 'url' : undefined} data-cities={JSON.stringify(priorityCities.map((c) => `${c.name}, ${c.state}`))}>
         <fieldset class="q" aria-required="true">
           <legend><span class="q-n">1</span>What can we take care of for the team hunt?<span class="req" aria-hidden="true">*</span></legend>
-          <div class="opts">
-            <label class="opt"><input type="radio" name="style" value="Scout Hunt" /><span>Scout Hunt<small>You play on your own schedule</small></span></label>
-            <label class="opt"><input type="radio" name="style" value="Remote Hunt" /><span>Remote Hunt<small>A host joins virtually</small></span></label>
-            <label class="opt"><input type="radio" name="style" value="Guided Hunt" /><span>Guided Hunt<small>The day handled for you</small></span></label>
-            <label class="opt"><input type="radio" name="style" value="Not sure yet" /><span>Not sure yet<small>Help us choose</small></span></label>
+          <div class="opts opts-cards">
+            <label class="opt opt-card"><input type="radio" name="style" value="Scout Hunt" /><span class="opt-art"><img src="/img/atlas-cartographer-outfit.webp" alt="" loading="lazy" /></span><span>Scout Hunt<small>You play on your own schedule</small></span></label>
+            <label class="opt opt-card"><input type="radio" name="style" value="Remote Hunt" /><span class="opt-art"><img src="/img/atlas-headset.webp" alt="" loading="lazy" /></span><span>Remote Hunt<small>A host joins virtually</small></span></label>
+            <label class="opt opt-card"><input type="radio" name="style" value="Guided Hunt" /><span class="opt-art"><img src="/img/atlas-flag.webp" alt="" loading="lazy" /></span><span>Guided Hunt<small>The day handled for you</small></span></label>
+            <label class="opt opt-card"><input type="radio" name="style" value="Not sure yet" /><span class="opt-art"><img src="/img/atlas-lost.webp" alt="" loading="lazy" /></span><span>Not sure yet<small>Help us choose</small></span></label>
           </div>
         </fieldset>
 
