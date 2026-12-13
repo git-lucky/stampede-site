@@ -211,13 +211,14 @@ textarea{resize:vertical}
 input:focus-visible,textarea:focus-visible{outline:3px solid var(--teal);outline-offset:1px}
 input[aria-invalid=true]{border-color:var(--red)}
 .err{margin-top:8px;color:var(--red);font-size:14.5px}
-.extras summary{cursor:pointer;width:fit-content;display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:8px 16px;border-radius:12px;font:900 15px/1.2 var(--display);color:#1A1407;list-style:none;background:linear-gradient(180deg,#F8DF92 0%,#EFC95E 48%,#E7BB46 52%,#EBC151 100%);border:1px solid rgba(255,248,220,.7);box-shadow:inset 0 1px 0 rgba(255,255,255,.75),inset 0 -6px 10px -8px rgba(140,92,8,.6),0 2px 0 #C3962C,0 6px 14px -8px rgba(4,20,30,.45);transition:transform .12s ease,filter .12s ease}
+/* A quiet line with a chevron that turns down when the note opens; not a button. */
+.extras summary{cursor:pointer;width:fit-content;display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:8px 2px;font:900 15px/1.2 var(--display);color:var(--ink);list-style:none}
 .extras summary::-webkit-details-marker{display:none}
 .extras summary::marker{content:''}
-.extras summary span{font-size:18px;line-height:1;transition:transform .2s ease}
-.extras[open] summary span{transform:rotate(45deg)}
-.extras summary small{font:700 12px/1 var(--text);color:rgba(26,20,7,.65)}
-.extras summary:hover{transform:translateY(-1px);filter:brightness(1.04)}
+.extras-chev{color:var(--teal);transition:transform .2s ease}
+.extras[open] .extras-chev{transform:rotate(90deg)}
+.extras summary small{font:700 12px/1 var(--text);color:var(--ink-2)}
+.extras summary:hover{color:var(--teal)}
 /* City suggestions under the city box. */
 .city-field{position:relative}
 .city-field .city-results{position:absolute;left:0;right:0;top:calc(100% + 6px);z-index:10;list-style:none;margin:0;padding:6px;background:var(--print);border:1px solid var(--line);border-radius:14px;box-shadow:0 22px 40px -24px rgba(4,20,30,.55)}
@@ -234,7 +235,7 @@ input[aria-invalid=true]{border-color:var(--red)}
 .plan-go.is-ready{opacity:1;filter:none;animation:plan-ready 1.6s ease-out 1}
 @keyframes plan-ready{0%{box-shadow:0 0 0 0 rgba(233,190,79,.0)}35%{box-shadow:0 0 0 6px rgba(233,190,79,.45),0 0 28px 8px rgba(233,190,79,.45)}100%{box-shadow:inset 0 1px 0 rgba(255,255,255,.75),inset 0 -6px 10px -8px rgba(140,92,8,.6),0 2px 0 #C3962C,0 0 18px 2px rgba(233,190,79,.4)}}
 .plan-go.is-ready{box-shadow:inset 0 1px 0 rgba(255,255,255,.75),inset 0 -6px 10px -8px rgba(140,92,8,.6),0 2px 0 #C3962C,0 0 18px 2px rgba(233,190,79,.4)}
-@media(prefers-reduced-motion:reduce){.plan-go.is-ready{animation:none}.extras summary,.extras summary span{transition:none}}
+@media(prefers-reduced-motion:reduce){.plan-go.is-ready{animation:none}.extras-chev{transition:none}}
 .extras[open] summary{margin-bottom:14px}
 .form-foot{display:flex;flex-direction:column;align-items:flex-start;gap:12px;padding-top:6px}
 .form-hint{color:var(--ink-2);font-size:15px}

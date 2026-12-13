@@ -90,7 +90,7 @@ const hint = 'Fill in required fields <span class="req">*</span>';
 
         {extended ? (
           <details class="extras">
-            <summary><span aria-hidden="true">+</span> Add a note or your details <small>optional</small></summary>
+            <summary><svg class="extras-chev" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M6 3.5 10.5 8 6 12.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>Add a note or your details <small>optional</small></summary>
             <div class="q-row">
               <div class="q">
                 <label for="company" class="q-label">Company</label>
@@ -112,7 +112,7 @@ const hint = 'Fill in required fields <span class="req">*</span>';
           </details>
         ) : (
           <details class="extras">
-            <summary><span aria-hidden="true">+</span> Add a note <small>optional</small></summary>
+            <summary><svg class="extras-chev" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M6 3.5 10.5 8 6 12.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>Add a note <small>optional</small></summary>
             <div class="q q-note">
               <label for="note" class="q-label">Anything we should know?</label>
               <textarea id="note" name="note" rows="3" maxlength="3000" placeholder="A theme, a part of town, someone to celebrate"></textarea>
