@@ -1,5 +1,7 @@
 // Hunt planner (homepage #plan and /plan/).
-// Four required answers move Atlas along the route; the travelled line turns solid blue.
+// Three required answers move Atlas along the route; the travelled line turns solid blue.
+// He moves only when an answer is complete: a style picked, the group box left with a valid
+// number, a city picked from the suggestions or the city box left filled in.
 // Submitting builds an email draft to Mike with the answers and opens it in the visitor's
 // email app (mailto:), the same no-backend mechanism the previous /plan/ page used.
 const planForm = document.getElementById('plan-form') as HTMLFormElement | null;
@@ -22,8 +24,9 @@ if (planForm) {
   // Stampede is team building only (owner, December 12), so there is no occasion question.
   const QUESTIONS = ['style', 'group', 'city'] as const;
   type Question = (typeof QUESTIONS)[number];
-  const NAMES: Record<Question, string> = { style: 'how much we handle', group: 'group size', city: 'the city' };
+  const NAMES: Record<Question, string> = { style: 'what we take care of', group: 'size of the stampede', city: 'the city' };
   const runner = route.querySelector<HTMLElement>('.runner');
+  const goButton = document.getElementById('plan-go');
   // Atlas walks in place while someone fills in the current question, then strolls to the next
   // checkpoint once it is answered (owner, December 13). Reduce Motion keeps him still (CSS).
   let walkTimer = 0;
@@ -39,13 +42,23 @@ if (planForm) {
     const n = Number(groupInput.value);
     return groupInput.value.trim() !== '' && Number.isInteger(n) && n >= 2 && n <= 2000;
   };
-  const answered = (): Record<Question, boolean> => {
+  const filled = (): Record<Question, boolean> => {
     const d = new FormData(form);
     return {
       style: !!d.get('style'),
       group: groupValid(),
       city: String(d.get('city') || '').trim() !== '',
     };
+  };
+  // An answer counts once it is complete (see the top of this file), not while it is being typed.
+  const committed = new Set<Question>();
+  const answered = (): Record<Question, boolean> => {
+    const f = filled();
+    for (const q of QUESTIONS) if (!f[q]) committed.delete(q);
+    return { style: f.style && committed.has('style'), group: f.group && committed.has('group'), city: f.city && committed.has('city') };
+  };
+  const commit = (q: Question) => {
+    if (filled()[q]) committed.add(q);
   };
 
   function paintRoute(finished = false) {
@@ -58,6 +71,7 @@ if (planForm) {
     if (lastAt >= 0 && at !== lastAt) walk(1700);
     lastAt = at;
     route.style.setProperty('--p', String(at / QUESTIONS.length));
+    goButton?.classList.toggle('is-ready', count === QUESTIONS.length);
     status.textContent = finished ? 'Request ready to send' : count === QUESTIONS.length ? 'All three answered. Ready to continue.' : `${count} of ${QUESTIONS.length} answered`;
     if (count === QUESTIONS.length && hint.classList.contains('warn')) {
       hint.classList.remove('warn');
@@ -68,11 +82,20 @@ if (planForm) {
   form.addEventListener('input', (e) => {
     const name = (e.target as HTMLInputElement).name;
     walk(1200);
+    if (name === 'style') commit('style');
     if (name === 'group' && groupInput.getAttribute('aria-invalid') === 'true' && groupValid()) {
       groupInput.removeAttribute('aria-invalid');
       groupErr.hidden = true;
     }
     paintRoute();
+  });
+  // Leaving a box (or pressing Enter in it) completes that answer.
+  form.addEventListener('change', (e) => {
+    const name = (e.target as HTMLInputElement).name as Question;
+    if (QUESTIONS.includes(name)) {
+      commit(name);
+      paintRoute();
+    }
   });
   groupInput.addEventListener('blur', () => {
     const bad = groupInput.value.trim() !== '' && !groupValid();
@@ -85,6 +108,7 @@ if (planForm) {
     const radio = form.querySelector<HTMLInputElement>(`input[name="${name}"][value="${CSS.escape(value)}"]`);
     if (!radio) return false;
     radio.checked = true;
+    committed.add(name);
     return true;
   };
 
@@ -139,6 +163,7 @@ if (planForm) {
   form.addEventListener('submit', (e) => {
     e.preventDefault();
     plannerFields.open = true;
+    for (const q of QUESTIONS) commit(q);
     const a = answered();
     const missing = QUESTIONS.filter((q) => !a[q]);
     if (missing.length) {
@@ -169,6 +194,7 @@ if (planForm) {
   });
   document.querySelector('[data-restart]')?.addEventListener('click', () => {
     form.reset();
+    committed.clear();
     groupErr.hidden = true;
     groupInput.removeAttribute('aria-invalid');
     hint.classList.remove('warn');
@@ -198,9 +224,108 @@ if (planForm) {
     const city = (params.get('city') || '').trim().slice(0, 100);
     if (city) {
       (form.elements.namedItem('city') as HTMLInputElement).value = city;
+      committed.add('city');
       const help = document.getElementById('city-help');
       if (help) help.hidden = false;
     }
   }
   paintRoute();
+
+  // City suggestions as you type: featured cities first, then any US city from Open-Meteo's free
+  // geocoder (the same lookup the cities page and the HuntStack demo use). Picking one fills in
+  // "City, ST" and completes the answer, so Atlas walks on.
+  const cityInput = form.elements.namedItem('city') as HTMLInputElement | null;
+  const cityList = document.getElementById('city-suggest') as HTMLUListElement | null;
+  if (cityInput && cityList) {
+    const STATES: Record<string, string> = {
+      Alabama: 'AL', Alaska: 'AK', Arizona: 'AZ', Arkansas: 'AR', California: 'CA', Colorado: 'CO', Connecticut: 'CT', Delaware: 'DE',
+      'District of Columbia': 'DC', Florida: 'FL', Georgia: 'GA', Hawaii: 'HI', Idaho: 'ID', Illinois: 'IL', Indiana: 'IN', Iowa: 'IA',
+      Kansas: 'KS', Kentucky: 'KY', Louisiana: 'LA', Maine: 'ME', Maryland: 'MD', Massachusetts: 'MA', Michigan: 'MI', Minnesota: 'MN',
+      Mississippi: 'MS', Missouri: 'MO', Montana: 'MT', Nebraska: 'NE', Nevada: 'NV', 'New Hampshire': 'NH', 'New Jersey': 'NJ',
+      'New Mexico': 'NM', 'New York': 'NY', 'North Carolina': 'NC', 'North Dakota': 'ND', Ohio: 'OH', Oklahoma: 'OK', Oregon: 'OR',
+      Pennsylvania: 'PA', 'Rhode Island': 'RI', 'South Carolina': 'SC', 'South Dakota': 'SD', Tennessee: 'TN', Texas: 'TX', Utah: 'UT',
+      Vermont: 'VT', Virginia: 'VA', Washington: 'WA', 'West Virginia': 'WV', Wisconsin: 'WI', Wyoming: 'WY',
+    };
+    const featured: string[] = JSON.parse(form.dataset.cities || '[]');
+    const norm = (v: string) => v.toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+    let hits: string[] = [];
+    let active = -1;
+    let timer = 0;
+    let lookup: AbortController | null = null;
+
+    const pick = (label: string) => {
+      cityInput.value = label;
+      show([]);
+      committed.add('city');
+      paintRoute();
+      walk(1700);
+    };
+    const show = (next: string[]) => {
+      hits = next.slice(0, 6);
+      active = -1;
+      cityList.replaceChildren(
+        ...hits.map((label, i) => {
+          const li = document.createElement('li');
+          li.id = `city-suggest-${i}`;
+          li.setAttribute('role', 'option');
+          li.setAttribute('aria-selected', 'false');
+          li.textContent = label;
+          li.addEventListener('mousedown', (e) => {
+            e.preventDefault();
+            pick(label);
+          });
+          return li;
+        }),
+      );
+      cityList.hidden = hits.length === 0;
+      cityInput.setAttribute('aria-expanded', String(!cityList.hidden));
+      cityInput.removeAttribute('aria-activedescendant');
+    };
+    const mark = (i: number) => {
+      active = i;
+      [...cityList.children].forEach((li, j) => li.setAttribute('aria-selected', String(j === i)));
+      if (i >= 0) cityInput.setAttribute('aria-activedescendant', `city-suggest-${i}`);
+    };
+    const search = async (raw: string) => {
+      const q = norm(raw);
+      const local = featured.filter((c) => norm(c).startsWith(q));
+      show(local);
+      if (q.length < 2) return;
+      lookup?.abort();
+      lookup = new AbortController();
+      const stop = window.setTimeout(() => lookup?.abort(), 3000);
+      try {
+        const url = `https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(raw.split(',')[0].trim())}&count=10&language=en&format=json&countryCode=US`;
+        const data = await (await fetch(url, { signal: lookup.signal })).json();
+        if (norm(cityInput.value) !== q) return;
+        const seen = new Set(local.map(norm));
+        const more: string[] = [];
+        for (const r of (data.results ?? []) as { name: string; admin1?: string }[]) {
+          const state = (r.admin1 && STATES[r.admin1]) || '';
+          const label = state ? `${r.name}, ${state}` : r.name;
+          if (!seen.has(norm(label))) {
+            seen.add(norm(label));
+            more.push(label);
+          }
+        }
+        show([...local, ...more]);
+      } catch {
+        // No lookup: the featured matches stay, and the city is taken as typed.
+      } finally {
+        window.clearTimeout(stop);
+      }
+    };
+    cityInput.addEventListener('input', () => {
+      window.clearTimeout(timer);
+      if (!cityInput.value.trim()) return show([]);
+      timer = window.setTimeout(() => search(cityInput.value), 220);
+    });
+    cityInput.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowDown' && hits.length) { e.preventDefault(); mark((active + 1) % hits.length); }
+      else if (e.key === 'ArrowUp' && hits.length) { e.preventDefault(); mark((active - 1 + hits.length) % hits.length); }
+      else if (e.key === 'Enter' && active >= 0 && hits[active]) { e.preventDefault(); pick(hits[active]); }
+      else if (e.key === 'Escape') show([]);
+    });
+    cityInput.addEventListener('blur', () => window.setTimeout(() => show([]), 120));
+  }
 }

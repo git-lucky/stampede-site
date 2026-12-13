@@ -32,9 +32,9 @@ const hint = 'Answer all three questions. Then we’ll open an email to Mike for
       <svg class="planner-chevron" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>
     </summary>
     <div class="planner-body">
-      <form class="plan-form" id="plan-form" novalidate data-hint={hint} data-email={contact.email} data-presets={extended ? 'url' : undefined}>
+      <form class="plan-form" id="plan-form" novalidate data-hint={hint} data-email={contact.email} data-presets={extended ? 'url' : undefined} data-cities={JSON.stringify(priorityCities.map((c) => `${c.name}, ${c.state}`))}>
         <fieldset class="q">
-          <legend><span class="q-n">1</span>How much should we handle?</legend>
+          <legend><span class="q-n">1</span>What can we take care of for the team hunt?</legend>
           <div class="opts">
             <label class="opt"><input type="radio" name="style" value="Scout Hunt" /><span>Scout Hunt<small>You play on your own schedule</small></span></label>
             <label class="opt"><input type="radio" name="style" value="Remote Hunt" /><span>Remote Hunt<small>A host joins virtually</small></span></label>
@@ -45,27 +45,34 @@ const hint = 'Answer all three questions. Then we’ll open an email to Mike for
 
         <div class="q-row">
           <div class="q">
-            <label for="group" class="q-label"><span class="q-n">2</span>About how many people?</label>
+            <label for="group" class="q-label"><span class="q-n">2</span>Size of the stampede?</label>
             <input id="group" name="group" type="number" inputmode="numeric" min="2" max="2000" placeholder="For example, 24" aria-describedby="group-err" />
             <p class="err" id="group-err" hidden>Enter a number of people, 2 or more.</p>
           </div>
           <div class="q">
-            <label for="city" class="q-label"><span class="q-n">3</span>Which city?</label>
+            <label for="city" class="q-label"><span class="q-n">3</span>Which city will you roam?</label>
             {extended ? (
               <>
-                <input id="city" name="city" type="text" autocomplete="address-level2" placeholder="City or town" maxlength="100" list="city-suggestions" aria-describedby="city-help" />
-                <datalist id="city-suggestions">{priorityCities.map((c) => <option value={`${c.name}, ${c.state}`} />)}</datalist>
+                <div class="city-field">
+                  <input id="city" name="city" type="text" autocomplete="off" placeholder="Start typing a city" maxlength="100" aria-describedby="city-help"
+                    role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="city-suggest" />
+                  <ul class="city-results" id="city-suggest" role="listbox" aria-label="Matching cities" hidden></ul>
+                </div>
                 <p class="field-help" id="city-help" hidden>We’ve started with the city you were viewing. You can change it.</p>
               </>
             ) : (
-              <input id="city" name="city" type="text" autocomplete="address-level2" placeholder="City or town" maxlength="100" />
+              <div class="city-field">
+                <input id="city" name="city" type="text" autocomplete="off" placeholder="Start typing a city" maxlength="100"
+                  role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="city-suggest" />
+                <ul class="city-results" id="city-suggest" role="listbox" aria-label="Matching cities" hidden></ul>
+              </div>
             )}
           </div>
         </div>
 
         {extended ? (
           <details class="extras">
-            <summary>Add a date, a note or your details (optional)</summary>
+            <summary><span aria-hidden="true">+</span> Add a date, a note or your details <small>optional</small></summary>
             <div class="q-row">
               <div class="q">
                 <label for="date" class="q-label">Preferred date</label>
@@ -91,7 +98,7 @@ const hint = 'Answer all three questions. Then we’ll open an email to Mike for
           </details>
         ) : (
           <details class="extras">
-            <summary>Add a date or a note (optional)</summary>
+            <summary><span aria-hidden="true">+</span> Add a date or a note <small>optional</small></summary>
             <div class="q-row">
               <div class="q">
                 <label for="date" class="q-label">Preferred date</label>
@@ -106,7 +113,7 @@ const hint = 'Answer all three questions. Then we’ll open an email to Mike for
         )}
 
         <div class="form-foot">
-          <button type="submit" class="btn btn-gold btn-lg">Continue to email</button>
+          <button type="submit" class="btn btn-gold btn-lg plan-go" id="plan-go">Continue to email</button>
           <p class="form-hint" id="form-hint">{hint}</p>
         </div>
       </form>
