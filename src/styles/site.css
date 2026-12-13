@@ -188,18 +188,21 @@ ul,ol{margin:0;padding:0}
 .opts-cards{grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
 .opt-card{flex-direction:column;align-items:stretch;gap:0;padding:0;overflow:visible;border-radius:18px;transition:transform .15s ease,box-shadow .15s ease,border-color .15s ease}
 .opt-card input{position:absolute;top:10px;right:10px;z-index:2}
-.opt-card .opt-art{display:flex;align-items:flex-end;justify-content:center;height:132px;border-radius:17px 17px 0 0;background-color:var(--paper);background-image:var(--waves-soft,none);background-size:320px 220px}
-.opt-card .opt-art img{width:auto;max-width:86%;height:140px;margin-bottom:6px;object-fit:contain;transform-origin:50% 100%;position:relative;z-index:1;transition:transform .25s ease}
+.opt-card .opt-art{position:relative;display:flex;align-items:flex-end;justify-content:center;height:132px;border-radius:17px 17px 0 0;background-color:var(--paper);background-image:var(--waves-soft,none);background-size:320px 220px}
+.opt-card .opt-art img{width:auto;max-width:86%;height:140px;margin-bottom:12px;object-fit:contain;transform-origin:50% 100%;position:relative;z-index:1;transition:transform .25s ease}
 .opt-card>span:last-child{padding:12px 14px 14px}
 .opt-card:hover{transform:translateY(-2px);box-shadow:0 14px 26px -18px rgba(4,20,30,.5)}
 .opt-card:hover .opt-art img{transform:scale(1.05) rotate(-2deg)}
 .opt-card:has(input:checked){border-color:var(--gold);box-shadow:0 0 0 3px color-mix(in oklab,var(--gold) 55%,transparent),0 14px 26px -18px rgba(4,20,30,.5)}
 .opt-card:has(input:checked) .opt-art{background-color:color-mix(in oklab,var(--gold) 22%,var(--paper))}
+/* A soft ground shadow under each Atlas, so he stands on the card instead of floating. */
+.opt-card .opt-art::after{content:"";position:absolute;left:50%;bottom:4px;width:66%;height:20px;translate:-50% 0;border-radius:50%;background:radial-gradient(closest-side,rgba(18,38,48,.5),rgba(18,38,48,.22) 55%,transparent);pointer-events:none}
+.opt-card-pop .opt-art::after{width:46%}
 /* Every Atlas pops a little over the top of his card; Guided Hunt's stands biggest. */
 .opts-cards{margin-top:26px}
 .opt-card-pop .opt-art img{height:184px;max-width:none}
 .opt-card-pop:hover .opt-art img{transform:scale(1.06) rotate(-3deg)}
-@media(max-width:760px){.opts-cards{grid-template-columns:repeat(2,minmax(0,1fr));row-gap:30px}.opt-card .opt-art{height:104px}.opt-card .opt-art img{height:110px;margin-bottom:4px}.opt-card-pop .opt-art img{height:136px}}
+@media(max-width:760px){.opts-cards{grid-template-columns:repeat(2,minmax(0,1fr));row-gap:30px}.opt-card .opt-art{height:104px}.opt-card .opt-art img{height:106px;margin-bottom:10px}.opt-card-pop .opt-art img{height:132px}.opt-card .opt-art::after{height:16px;bottom:3px}}
 @media(prefers-reduced-motion:reduce){.opt-card,.opt-card .opt-art img{transition:none}.opt-card:hover,.opt-card:hover .opt-art img{transform:none}}
 .q-row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px 24px}
 /* Group, city and date sit in one row on wide screens. */
