@@ -8,26 +8,24 @@
 @font-face{font-family:"Geologica";src:url("/fonts/Geologica-SemiBold.ttf") format("truetype");font-weight:600;font-style:normal;font-display:swap}
 
 /* ---------- section: calmer ---------- */
-/* The four steps sit two by two (1 and 2, then 3 and 4), so the steps, the phone and the cards
-   fit on about one screen as you scroll (owner, December 12). */
-.how .how-intro{margin-bottom:22px;align-items:flex-start}
-.how-intro .how-tag{margin-top:8px;max-width:none;font:900 clamp(22px,2.4vw,30px)/1.15 var(--display);color:var(--teal)}
-.how .steps{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 40px;margin-top:16px}
+/* The four steps sit two by two (1 and 2, then 3 and 4), with room to breathe between the
+   heading, the steps and the phone (owner, December 13). */
+.how .how-intro{margin-bottom:40px;align-items:flex-start}
+.how-intro .how-tag{margin-top:12px;max-width:none;font:900 clamp(22px,2.4vw,30px)/1.15 var(--display);color:var(--teal)}
+.how .steps{grid-template-columns:repeat(2,minmax(0,1fr));gap:32px 56px;margin-top:0}
 .how .steps li{gap:14px}
 .how .step-n{width:42px;height:42px;font-size:20px}
 .how .steps h4{font-size:19px}
-.how .steps p{font-size:15.5px;line-height:1.45}
-/* A slightly shorter phone row on wide screens keeps the phone beside the steps on one screen. */
-@media (min-width:1101px){.how .pp-row{min-height:84px;padding-block:7px}}
+.how .steps p{font-size:15.5px;line-height:1.5;margin-top:6px}
 .how .how-grid{display:block}
 .how-copy{max-width:none}
-.challenge-preview{display:grid;grid-template-columns:clamp(220px,16.5vw,240px) minmax(0,1fr);gap:24px;align-items:start;margin-top:24px;scroll-margin-top:96px}
+.challenge-preview{display:grid;grid-template-columns:clamp(220px,16.5vw,240px) minmax(0,1fr);gap:24px;align-items:start;margin-top:64px;scroll-margin-top:96px}
 .practice{margin:0;width:100%;max-width:340px;justify-self:center}
 
 /* ---------- the challenge detail cards: one real example of each kind, not playable ---------- */
 .how .challenge-preview .kinds-block{margin-top:0;min-width:0}
-.kinds-invite{margin-top:10px;color:var(--ink-2)}
-.dcards{list-style:none;margin:18px 0 0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.kinds-invite{margin-top:12px;color:var(--ink-2)}
+.dcards{list-style:none;margin:28px 0 0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
 .dcards>li{min-width:0}
 /* Captured from the real Passport detail screens, keeping their layout, type and controls
    pixel-for-pixel as static pictures. See docs/passport-detail-captures.md. */
