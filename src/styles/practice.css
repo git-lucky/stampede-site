@@ -11,9 +11,6 @@
 /* The four steps sit two by two (1 and 2, then 3 and 4), so the steps, the phone and the cards
    fit on about one screen as you scroll (owner, December 12). */
 .how .how-intro{margin-bottom:22px}
-.how-intro-copy{max-width:31em}
-.how-intro-copy p{margin-top:0;font-size:17px}
-.how-intro-copy p+p{margin-top:8px}
 .how-intro .how-tag{margin-top:8px;max-width:none;font:900 clamp(22px,2.4vw,30px)/1.15 var(--display);color:var(--teal)}
 .how .steps{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 40px;margin-top:16px}
 .how .steps li{gap:14px}
