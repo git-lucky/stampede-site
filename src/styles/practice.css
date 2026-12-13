@@ -70,7 +70,6 @@
 .pp-band{position:relative;background-color:var(--pp-cover);background-image:url("/img/pattern/waves-band.svg");background-size:320px 220px;color:#fff;padding:46px 16px 0;z-index:5}
 .pp-title-row{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
 .pp-title{margin:0;font:900 19px/23px var(--pp-title);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.pp-progress{font:800 10.5px/1 var(--pp-title);letter-spacing:.8px;color:var(--pp-foil);font-variant-numeric:tabular-nums;white-space:nowrap}
 .pp-strip{position:relative;margin-top:10px;height:70px}
 .pp-track{position:absolute;left:0;right:0;top:0;height:36px}
 .pp-line{position:absolute;left:4px;right:40px;top:17px;border-top:2px dashed color-mix(in oklab,var(--pp-foil) 80%,transparent)}
