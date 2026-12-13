@@ -23,7 +23,17 @@ if (planForm) {
   const QUESTIONS = ['style', 'group', 'city'] as const;
   type Question = (typeof QUESTIONS)[number];
   const NAMES: Record<Question, string> = { style: 'how much we handle', group: 'group size', city: 'the city' };
-  let lastAnswered = -1;
+  const runner = route.querySelector<HTMLElement>('.runner');
+  // Atlas walks in place while someone fills in the current question, then strolls to the next
+  // checkpoint once it is answered (owner, December 13). Reduce Motion keeps him still (CSS).
+  let walkTimer = 0;
+  let lastAt = -1;
+  const walk = (ms: number) => {
+    if (!runner) return;
+    runner.classList.add('walking');
+    window.clearTimeout(walkTimer);
+    walkTimer = window.setTimeout(() => runner.classList.remove('walking'), ms);
+  };
 
   const groupValid = () => {
     const n = Number(groupInput.value);
@@ -43,12 +53,10 @@ if (planForm) {
     const count = QUESTIONS.filter((q) => a[q]).length;
     QUESTIONS.forEach((q, i) => route.querySelector(`[data-cp="${i}"]`)?.classList.toggle('done', a[q]));
     route.querySelector(`[data-cp="${QUESTIONS.length}"]`)?.classList.toggle('done', finished);
-    // Atlas stands on the checkpoint answered last, and runs to the flag when the request is ready
-    if (lastAnswered >= 0 && !a[QUESTIONS[lastAnswered]]) {
-      const still = QUESTIONS.map((q, i) => (a[q] ? i : -1)).filter((i) => i >= 0);
-      lastAnswered = still.length ? still[still.length - 1] : -1;
-    }
-    const at = finished ? QUESTIONS.length : Math.max(lastAnswered, 0);
+    // One checkpoint along for each answered question; the flag once the request is ready.
+    const at = finished ? QUESTIONS.length : count;
+    if (lastAt >= 0 && at !== lastAt) walk(1700);
+    lastAt = at;
     route.style.setProperty('--p', String(at / QUESTIONS.length));
     status.textContent = finished ? 'Request ready to send' : count === QUESTIONS.length ? 'All three answered. Ready to continue.' : `${count} of ${QUESTIONS.length} answered`;
     if (count === QUESTIONS.length && hint.classList.contains('warn')) {
@@ -59,8 +67,7 @@ if (planForm) {
 
   form.addEventListener('input', (e) => {
     const name = (e.target as HTMLInputElement).name;
-    const i = QUESTIONS.indexOf(name as Question);
-    if (i >= 0 && answered()[name as Question]) lastAnswered = i;
+    walk(1200);
     if (name === 'group' && groupInput.getAttribute('aria-invalid') === 'true' && groupValid()) {
       groupInput.removeAttribute('aria-invalid');
       groupErr.hidden = true;
@@ -78,7 +85,6 @@ if (planForm) {
     const radio = form.querySelector<HTMLInputElement>(`input[name="${name}"][value="${CSS.escape(value)}"]`);
     if (!radio) return false;
     radio.checked = true;
-    lastAnswered = QUESTIONS.indexOf(name);
     return true;
   };
 
@@ -163,7 +169,6 @@ if (planForm) {
   });
   document.querySelector('[data-restart]')?.addEventListener('click', () => {
     form.reset();
-    lastAnswered = -1;
     groupErr.hidden = true;
     groupInput.removeAttribute('aria-invalid');
     hint.classList.remove('warn');
@@ -193,7 +198,6 @@ if (planForm) {
     const city = (params.get('city') || '').trim().slice(0, 100);
     if (city) {
       (form.elements.namedItem('city') as HTMLInputElement).value = city;
-      lastAnswered = QUESTIONS.indexOf('city');
       const help = document.getElementById('city-help');
       if (help) help.hidden = false;
     }
