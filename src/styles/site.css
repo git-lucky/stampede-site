@@ -161,8 +161,8 @@ ul,ol{margin:0;padding:0}
    starting slow and getting faster, his steps quickening as he goes. */
 .runner.charging{animation:atlas-wind .65s ease-in forwards}
 @keyframes atlas-wind{0%{transform:none}30%{transform:translateY(2px) rotate(-8deg) scale(1.04,.94)}60%{transform:translateY(4px) rotate(-11deg) scale(1.07,.9)}75%{transform:translateY(4px) rotate(-9deg) scale(1.07,.9)}88%{transform:translateY(4px) rotate(-12deg) scale(1.07,.9)}100%{transform:translateY(3px) rotate(6deg) scale(1.04,.93)}}
-.route.charge-run .runner,.route.charge-run .route-line::after{transition-duration:1.9s;transition-timing-function:cubic-bezier(.7,0,.9,.55)}
-.route.charge-run .runner{animation:atlas-charge 1.9s linear}
+.route.charge-run .runner,.route.charge-run .route-line::after{transition-duration:1.7s;transition-timing-function:cubic-bezier(.5,.08,.85,.6)}
+.route.charge-run .runner{animation:atlas-charge 1.7s linear}
 @keyframes atlas-charge{0%,24%,42%,56%,67%,76%,83%,89%,94%,97.5%,100%{transform:translateY(0) rotate(6deg)}12%,33%,49%,61.5%,71.5%,79.5%,86%,91.5%,95.7%,98.8%{transform:translateY(-7px) rotate(10deg)}}
 /* When the gap fills he zooms across every stop it opened. */
 .route.zoom .runner,.route.zoom .route-line::after{transition-duration:.75s}

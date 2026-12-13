@@ -56,7 +56,7 @@ if (planForm) {
       window.setTimeout(() => {
         route.classList.remove('charge-run');
         chargeTimers = [];
-      }, 650 + 1900),
+      }, 650 + 1700),
     ];
   };
   const walk = (ms: number) => {
