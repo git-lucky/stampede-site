@@ -14,7 +14,7 @@ interface Props {
 }
 const { open = false, extended = false } = Astro.props;
 // Bold where it matters (owner, December 13); the script restores this same markup on Start over.
-const hint = '<strong>Answer three quick questions to get started.</strong> Then we’ll open an <strong>email to Mike</strong> for you to review and send.';
+const hint = 'Fill in required fields <span class="req">*</span><br />This button will open an email to Mike, the Head Ranger, for you to review and <strong>send</strong>.';
 ---
 <div class="planner">
   <div class="route" aria-hidden="true">
@@ -34,8 +34,8 @@ const hint = '<strong>Answer three quick questions to get started.</strong> Then
     </summary>
     <div class="planner-body">
       <form class="plan-form" id="plan-form" novalidate data-hint={hint} data-email={contact.email} data-presets={extended ? 'url' : undefined} data-cities={JSON.stringify(priorityCities.map((c) => `${c.name}, ${c.state}`))}>
-        <fieldset class="q">
-          <legend><span class="q-n">1</span>What can we take care of for the team hunt?</legend>
+        <fieldset class="q" aria-required="true">
+          <legend><span class="q-n">1</span>What can we take care of for the team hunt?<span class="req" aria-hidden="true">*</span></legend>
           <div class="opts">
             <label class="opt"><input type="radio" name="style" value="Scout Hunt" /><span>Scout Hunt<small>You play on your own schedule</small></span></label>
             <label class="opt"><input type="radio" name="style" value="Remote Hunt" /><span>Remote Hunt<small>A host joins virtually</small></span></label>
@@ -46,16 +46,16 @@ const hint = '<strong>Answer three quick questions to get started.</strong> Then
 
         <div class="q-row">
           <div class="q">
-            <label for="group" class="q-label"><span class="q-n">2</span>Size of the stampede?</label>
-            <input id="group" name="group" type="number" inputmode="numeric" min="2" max="2000" placeholder="For example, 24" aria-describedby="group-err" />
+            <label for="group" class="q-label"><span class="q-n">2</span>Size of the stampede?<span class="req" aria-hidden="true">*</span></label>
+            <input id="group" name="group" type="number" aria-required="true" inputmode="numeric" min="2" max="2000" placeholder="For example, 24" aria-describedby="group-err" />
             <p class="err" id="group-err" hidden>Enter a number of people, 2 or more.</p>
           </div>
           <div class="q">
-            <label for="city" class="q-label"><span class="q-n">3</span>Which city will you roam?</label>
+            <label for="city" class="q-label"><span class="q-n">3</span>Which city will you roam?<span class="req" aria-hidden="true">*</span></label>
             {extended ? (
               <>
                 <div class="city-field">
-                  <input id="city" name="city" type="text" autocomplete="off" placeholder="Start typing a city" maxlength="100" aria-describedby="city-help"
+                  <input id="city" name="city" type="text" aria-required="true" autocomplete="off" placeholder="Start typing a city" maxlength="100" aria-describedby="city-help"
                     role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="city-suggest" />
                   <ul class="city-results" id="city-suggest" role="listbox" aria-label="Matching cities" hidden></ul>
                 </div>
@@ -63,7 +63,7 @@ const hint = '<strong>Answer three quick questions to get started.</strong> Then
               </>
             ) : (
               <div class="city-field">
-                <input id="city" name="city" type="text" autocomplete="off" placeholder="Start typing a city" maxlength="100"
+                <input id="city" name="city" type="text" aria-required="true" autocomplete="off" placeholder="Start typing a city" maxlength="100"
                   role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="city-suggest" />
                 <ul class="city-results" id="city-suggest" role="listbox" aria-label="Matching cities" hidden></ul>
               </div>
