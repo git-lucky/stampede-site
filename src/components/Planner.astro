@@ -13,7 +13,8 @@ interface Props {
   extended?: boolean;
 }
 const { open = false, extended = false } = Astro.props;
-const hint = 'Answer all three questions. Then we’ll open an email to Mike for you to review and send.';
+// Bold where it matters (owner, December 13); the script restores this same markup on Start over.
+const hint = '<strong>Answer all three questions.</strong> Then we’ll open an <strong>email to Mike</strong> for you to review and send.';
 ---
 <div class="planner">
   <div class="route" aria-hidden="true">
@@ -113,8 +114,8 @@ const hint = 'Answer all three questions. Then we’ll open an email to Mike for
         )}
 
         <div class="form-foot">
-          <button type="submit" class="btn btn-gold btn-lg plan-go" id="plan-go">Continue to email</button>
-          <p class="form-hint" id="form-hint">{hint}</p>
+          <button type="submit" class="btn btn-gold btn-lg plan-go" id="plan-go"><Icon name="mail" class="plan-go-icon" />Continue to email</button>
+          <p class="form-hint" id="form-hint" set:html={hint} />
         </div>
       </form>
 

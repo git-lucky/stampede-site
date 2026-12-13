@@ -198,7 +198,7 @@ if (planForm) {
     groupErr.hidden = true;
     groupInput.removeAttribute('aria-invalid');
     hint.classList.remove('warn');
-    hint.textContent = defaultHint;
+    hint.innerHTML = defaultHint; // our own fixed markup from Planner.astro, never visitor text
     showForm();
     form.querySelector('input')?.focus();
   });
