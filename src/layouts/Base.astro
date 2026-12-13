@@ -24,8 +24,9 @@ const {
   active,
 } = Astro.props;
 
-const siteName = 'Stampede';
-const fullTitle = title.includes(siteName) ? title : `${title} · ${siteName}`;
+// The brand is Stampede Team Building (owner, December 13).
+const siteName = 'Stampede Team Building';
+const fullTitle = title.includes('Stampede') ? title : `${title} · ${siteName}`;
 const canonical = new URL(Astro.url.pathname, Astro.site).toString();
 const home = Astro.url.pathname === '/';
 const structuredDataItems = Array.isArray(structuredData)
