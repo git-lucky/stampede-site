@@ -17,7 +17,7 @@ if (planForm) {
   const summary = $<HTMLElement>('summary');
   const copyMsg = $<HTMLElement>('copy-msg');
   const sendLink = $<HTMLAnchorElement>('send-email');
-  const email = form.dataset.email || 'mike@urbansafari.app';
+  const email = form.dataset.email || 'mike@huntstack.tech';
   const defaultHint = form.dataset.hint || '';
   const QUESTIONS = ['occasion', 'style', 'group', 'city'] as const;
   type Question = (typeof QUESTIONS)[number];
