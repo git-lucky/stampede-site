@@ -2,6 +2,8 @@
 // Four required answers move Atlas along the route; the travelled line turns solid blue.
 // Submitting builds an email draft to Mike with the answers and opens it in the visitor's
 // email app (mailto:), the same no-backend mechanism the previous /plan/ page used.
+import { contact } from '@/content/contact';
+
 const planForm = document.getElementById('plan-form') as HTMLFormElement | null;
 
 if (planForm) {
@@ -17,7 +19,7 @@ if (planForm) {
   const summary = $<HTMLElement>('summary');
   const copyMsg = $<HTMLElement>('copy-msg');
   const sendLink = $<HTMLAnchorElement>('send-email');
-  const email = form.dataset.email || 'mike@huntstack.tech';
+  const email = form.dataset.email || contact.email;
   const defaultHint = form.dataset.hint || '';
   const QUESTIONS = ['occasion', 'style', 'group', 'city'] as const;
   type Question = (typeof QUESTIONS)[number];
