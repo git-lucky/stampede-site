@@ -5,6 +5,8 @@
 // Submitting builds an email draft to Mike with the answers and opens it in the visitor's
 // email app (mailto:) when they press the button for it, the same no-backend mechanism the
 // previous /plan/ page used.
+import { contact } from '@/content/contact';
+
 const planForm = document.getElementById('plan-form') as HTMLFormElement | null;
 
 if (planForm) {
@@ -19,7 +21,7 @@ if (planForm) {
   const result = $<HTMLElement>('result');
   const summary = $<HTMLElement>('summary');
   const sendLink = $<HTMLAnchorElement>('send-email');
-  const email = form.dataset.email || 'mike@stampede.quest';
+  const email = form.dataset.email || contact.email;
   // Stampede is team building only (owner, December 12), so there is no occasion question.
   // The date is required (owner, December 13); only the note is optional.
   const QUESTIONS = ['style', 'group', 'city', 'date'] as const;

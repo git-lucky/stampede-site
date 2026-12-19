@@ -1,5 +1,6 @@
 ---
 import LegalPage from '@/components/LegalPage.astro';
+import { contact } from '@/content/contact';
 ---
 
 <LegalPage
@@ -189,6 +190,6 @@ import LegalPage from '@/components/LegalPage.astro';
 
   <h2>Contact</h2>
   <p>
-    Privacy questions or data requests: <a href="mailto:mike@stampede.quest">mike@stampede.quest</a>
+    Privacy questions or data requests: <a href={`mailto:${contact.email}`}>{contact.email}</a>
   </p>
 </LegalPage>
