@@ -9,7 +9,7 @@ interface Props {
 const { home = false } = Astro.props;
 const base = home ? '' : '/';
 const year = new Date().getFullYear();
-const microprint = 'STAMPEDEEXPEDITION'.repeat(32);
+const microprint = 'STAMPEDESCAVENGERHUNT'.repeat(32);
 ---
 <footer class="site-foot leather" id="site-footer">
   <div class="wrap"><h2 class="footer-goodbye">See you out there.</h2></div>
@@ -17,7 +17,7 @@ const microprint = 'STAMPEDEEXPEDITION'.repeat(32);
     <div class="footer-brand-group">
       <a class="footer-coin" href={home ? '#top' : '/'} aria-label={home ? 'Stampede, back to top' : 'Stampede, home'}><img src="/img/safari-warrior-coin.webp" width="112" height="112" alt="Gold-and-green Safari Warrior coin" loading="lazy" /></a>
       <div>
-        <a class="wordmark" href={home ? '#top' : '/'}>Stampede</a>
+        <a class="wordmark foot-wordmark" href={home ? '#top' : '/'}>Stampede<small class="header-brand-tag">Team building</small></a>
         <p class="foot-line">Team scavenger hunts in your own city.</p>
         <p class="foot-contact"><a href={contact.phoneHref}>{contact.phone}</a><a href={`mailto:${contact.email}`}>{contact.email}</a></p>
       </div>
@@ -30,21 +30,21 @@ const microprint = 'STAMPEDEEXPEDITION'.repeat(32);
       </span>
     </a>
     <nav aria-label="Footer">
-      <a href={`${base}#how`}>How a hunt plays</a>
-      <a href={`${base}#expeditions`}>Expeditions</a>
-      <a href={`${base}#occasions`}>Occasions</a>
-      <a href={home ? '#plan' : '/plan/'}>Plan an expedition</a>
+      <a href={`${base}#how`}>How a team plays</a>
+      <a href={`${base}#expeditions`}>Hunt packages</a>
+      <a href="/cities/">Hunting grounds</a>
+      <a href={home ? '#plan' : '/plan/'}>Plan a hunt</a>
     </nav>
   </div>
   {home && <RecapInvitation />}
   <p class="microprint" aria-hidden="true">{microprint}</p>
   <div class="wrap foot-bottom">
     <nav class="foot-more" aria-label="More from Stampede">
-      <a href="/cities/">Cities</a>
+      <a href="/cities/">Hunting grounds</a>
       <a href="/support/">Help and support</a>
       <a href="/privacy/">Privacy</a>
       <a href="/terms/">Terms</a>
     </nav>
-    <p class="foot-note">Powered by <a href="https://huntstack.tech" target="_blank" rel="noopener noreferrer">HuntStack</a> · © {year} Stampede Game Experiences · Chelsea Strunk Photography</p>
+    <p class="foot-note">Powered by <a href="https://huntstack.tech" target="_blank" rel="noopener noreferrer">HuntStack</a> · © {year} Stampede Game Experiences</p>
   </div>
 </footer>

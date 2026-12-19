@@ -72,8 +72,7 @@ const structuredData = [
           <h1 class="page-title" id="city-title">{city.headline}</h1>
           <p class="page-lede">{city.description}</p>
           <div class="page-actions">
-            <a class="btn btn-gold btn-lg" href={planHref}>Plan {city.name}</a>
-            <a class="btn btn-quiet btn-lg" href="#formats">Compare expeditions</a>
+            <a class="btn btn-gold btn-lg" href={planHref}>Plan a hunt in {city.name}</a>
           </div>
         </div>
         <aside class="city-card" aria-labelledby="city-card-title">
@@ -140,7 +139,7 @@ const structuredData = [
           <p>Send your date, team size, and starting location. We will recommend the right tier and map out what the day could feel like.</p>
         </div>
         <div class="leather-actions">
-          <a class="btn btn-gold btn-lg" href={planHref}>Plan {city.name}</a>
+          <a class="btn btn-gold btn-lg" href={planHref}>Plan a hunt in {city.name}</a>
           <a class="btn btn-on-dark btn-lg" href={contact.phoneHref}>{contact.phone}</a>
         </div>
       </div>

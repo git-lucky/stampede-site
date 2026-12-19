@@ -1,6 +1,9 @@
 ---
 // Sticky header: the game's geometric elephant left of "Stampede".
 // On the homepage the section links are in-page anchors; elsewhere they lead back to it.
+// The section links sit as one group, spread evenly between the name and Plan a hunt,
+// and Plan a hunt is a glossy gold button that stays in the bar at every width
+// (owner, December 12, after the HuntStack bar and its Get a call).
 interface Props {
   home?: boolean;
   active?: 'cities' | 'plan';
@@ -8,23 +11,26 @@ interface Props {
 const { home = false, active } = Astro.props;
 const base = home ? '' : '/';
 const current = (key: Props['active']) => (active === key ? 'page' : undefined);
+import Icon from './Icon.astro';
 ---
 <header class="site-head" id="top">
   <div class="head-in">
     <a class="wordmark header-brand" href={home ? '#top' : '/'} aria-label={home ? 'Stampede, back to top' : 'Stampede, home'}>
       <span class="header-elephant header-elephant-clear"><img src="/img/game-elephant.png" width="52" height="52" alt="" /></span>
-      <span class="header-brand-name">Stampede</span>
+      <span class="header-brand-name">Stampede<small class="header-brand-tag">Team building</small></span>
     </a>
     <button type="button" class="menu-btn" aria-label="Menu" aria-expanded="false" aria-controls="site-nav" data-menu>
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" /></svg>
       <span>Menu</span>
     </button>
     <nav class="site-nav" id="site-nav" aria-label="Main">
-      <a href={`${base}#how`}>How a hunt plays</a>
-      <a href={`${base}#expeditions`}>Expeditions</a>
-      <a href={`${base}#occasions`}>Occasions</a>
-      <a href="/cities/" aria-current={current('cities')}>Cities</a>
-      <a href={home ? '#plan' : '/plan/'} class="btn btn-gold nav-cta" aria-current={current('plan')}>Plan an expedition</a>
+      <a href={`${base}#how`}>How a team plays</a>
+      <a href={`${base}#expeditions`}>Hunt packages</a>
+      <a href={`${base}#guide`}>Head Ranger</a>
     </nav>
+    <a href={home ? '#plan' : '/plan/'} class="nav-cta" aria-current={current('plan')}>
+      <Icon name="flag" class="nav-cta-icon" />
+      <span>Plan a hunt</span>
+    </a>
   </div>
 </header>

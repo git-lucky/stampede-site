@@ -1,27 +1,25 @@
 ---
-// "How a hunt plays": a phone list paired with four static Passport detail previews.
+// "How a team plays": a phone list paired with four static Passport detail previews.
 import FaIcon from '@/components/home/FaIcon.astro';
 import { detailCards, onboarding, practicePoints, practiceRivals } from '@/content/practice';
 import { faSvg } from '@/content/passportIcons';
 import '@/styles/practice.css';
 const totalPoints = onboarding.points + detailCards.reduce((sum, challenge) => sum + challenge.points, 0);
 const progress = practicePoints / totalPoints;
-const MICRO = 'STAMPEDEEXPEDITIONPASSPORT'.repeat(8);
+const MICRO = 'STAMPEDEHUNTPASSPORT'.repeat(8);
 ---
 <section class="how" id="how" aria-labelledby="how-title">
   <div class="wrap section-head how-intro">
-    <h2>A little curiosity.<br />A lot of adventure.</h2>
-    <p>We set the adventure in motion.<br />You bring the people who make it yours.</p>
+    <div>
+      <h2 id="how-title">How a team plays</h2>
+      <p class="how-tag">A little curiosity and a lot of adventure.</p>
+    </div>
   </div>
 
   <div class="wrap how-grid">
     <div class="how-copy">
-      <div class="section-head">
-        <h3 id="how-title" class="how-title">How a hunt plays</h3>
-        <p>Each team plays from one phone. The rest is walking, talking and a fair amount of posing.</p>
-      </div>
       <ol class="steps">
-        <li><span class="step-n" aria-hidden="true">1</span><div><h4>Join</h4><p>Scan the QR code or open the link in your email. Then choose a team name and take a team photo.</p></div></li>
+        <li><span class="step-n" aria-hidden="true">1</span><div><h4>Join</h4><p>Scan the QR code or open the link in your email, name your team and take a team photo. One phone plays for the whole team.</p></div></li>
         <li><span class="step-n" aria-hidden="true">2</span><div><h4>Head out</h4><p>Challenges can be done in any order. Some send you to a place, others ask you to snap, film or answer something.</p></div></li>
         <li><span class="step-n" aria-hidden="true">3</span><div><h4>Score as you go</h4><p>Every finished challenge adds points and moves your team along the race track, so you always know where you stand.</p></div></li>
         <li><span class="step-n" aria-hidden="true">4</span><div><h4>Wrap up and awards together</h4><p>At the end, everyone sees the final standings and the photos the teams took.</p></div></li>
@@ -37,8 +35,7 @@ const MICRO = 'STAMPEDEEXPEDITIONPASSPORT'.repeat(8);
           <span class="pp-notch" aria-hidden="true"></span>
           <div class="pp-band">
             <div class="pp-title-row">
-              <p class="pp-title" id="practice-title">A little Safari</p>
-              <span class="pp-progress" id="pp-progress">{onboarding.steps} of {onboarding.steps + detailCards.length}</span>
+              <p class="pp-title" id="practice-title">A Tiny Stampede</p>
             </div>
             <div class="pp-strip">
               <div class="pp-track" id="pp-track" role="img" aria-label={`Race track: your team is 2nd with ${practicePoints} points`}>

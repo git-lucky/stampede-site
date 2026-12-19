@@ -2,34 +2,44 @@
 import Base from '@/layouts/Base.astro';
 import Icon from '@/components/Icon.astro';
 import { priorityCities } from '@/content/cities';
+
+// One screen (owner, December 12): a short list of featured cities, and a search that finds any
+// other city, the way the HuntStack demo does. A featured city opens its page; any other city
+// opens the planner with that city filled in.
+const featured = priorityCities.slice(0, 8);
+const searchable = priorityCities.map((c) => ({ name: c.name, state: c.state, slug: c.slug }));
 ---
 
 <Base
   title="Team building scavenger hunts by city"
-  description="Explore team building scavenger hunts in featured cities, or plan a custom Stampede in your own city."
+  description="Find your city for a Stampede team building scavenger hunt. Featured cities, or any city you choose."
   active="cities"
 >
-  <section class="page-hero paper" aria-labelledby="cities-title">
-    <div class="wrap page-hero-grid">
-      <div>
-        <h1 class="page-title" id="cities-title">Find your city. Plan your Safari.</h1>
-        <p class="page-lede">Start with one of these featured cities, or tell us where your team is based. We can build a Safari in any city, with challenges tailored to your local area.</p>
-        <div class="page-actions">
-          <a class="btn btn-gold btn-lg" href="/plan/">Plan in another city</a>
-          <a class="btn btn-quiet btn-lg" href="/#expeditions">Compare expeditions</a>
+  <section class="page-hero paper cities-one" aria-labelledby="cities-title">
+    <div class="wrap">
+      <div class="cities-top">
+        <div>
+          <h1 class="page-title" id="cities-title">Find your city. Plan your Safari.</h1>
+          <p class="page-lede">Pick a featured city, or search for yours. We build a hunt in any city, with challenges made for your streets.</p>
+          <form class="city-search" id="city-search" role="search" action="/plan/" method="get" autocomplete="off">
+            <label class="vh" for="city-q">Hunt in the city of your choice</label>
+            <div class="city-search-box">
+              <Icon name="pin" class="city-search-pin" />
+              <input id="city-q" name="city" type="text" placeholder="Hunt in the city of your choice" maxlength="100"
+                role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="city-results" />
+              <button type="submit" class="nav-cta city-search-go">Plan a hunt</button>
+            </div>
+            <ul class="city-results" id="city-results" role="listbox" aria-label="Matching cities" hidden></ul>
+          </form>
+        </div>
+        <div class="page-art cities-art">
+          <img src="/img/atlas-binoculars.webp" width="560" height="530" alt="Atlas the elephant scanning the horizon through binoculars." />
         </div>
       </div>
-      <div class="page-art cities-art">
-        <img src="/img/atlas-binoculars.webp" width="560" height="530" alt="Atlas the elephant scanning the horizon through binoculars." />
-      </div>
-    </div>
-  </section>
 
-  <section class="band band-start" aria-labelledby="directory-title">
-    <div class="wrap">
-      <div class="section-head"><h2 id="directory-title">Explore featured cities</h2></div>
-      <ul class="city-grid" role="list">
-        {priorityCities.map((city) => (
+      <h2 class="cities-featured-title" id="directory-title">Featured cities</h2>
+      <ul class="city-grid" role="list" aria-labelledby="directory-title">
+        {featured.map((city) => (
           <li>
             <a class="city-tile" href={`/cities/${city.slug}/`}>
               <Icon name="pin" class="city-pin" />
@@ -41,17 +51,121 @@ import { priorityCities } from '@/content/cities';
       </ul>
     </div>
   </section>
-
-  <section class="band band-end" aria-labelledby="anywhere-title">
-    <div class="wrap">
-      <div class="leather leather-card leather-grid">
-        <div>
-          <span class="foil-label">Everywhere else</span>
-          <h2 id="anywhere-title">Not listed? We can still build the game.</h2>
-          <p>Tell us the city, team size, and timing. We scout the route, write the challenges, and recommend the right format for your group.</p>
-        </div>
-        <div class="leather-actions"><a class="btn btn-gold btn-lg" href="/plan/">Plan in another city</a></div>
-      </div>
-    </div>
-  </section>
+  <script type="application/json" id="city-data" set:html={JSON.stringify(searchable).replace(/</g, '\\u003c')} />
 </Base>
+
+<script>
+  type Featured = { name: string; state: string; slug: string };
+  type Hit = { label: string; href: string; note: string };
+  const STATES: Record<string, string> = {
+    Alabama: 'AL', Alaska: 'AK', Arizona: 'AZ', Arkansas: 'AR', California: 'CA', Colorado: 'CO', Connecticut: 'CT', Delaware: 'DE',
+    'District of Columbia': 'DC', Florida: 'FL', Georgia: 'GA', Hawaii: 'HI', Idaho: 'ID', Illinois: 'IL', Indiana: 'IN', Iowa: 'IA',
+    Kansas: 'KS', Kentucky: 'KY', Louisiana: 'LA', Maine: 'ME', Maryland: 'MD', Massachusetts: 'MA', Michigan: 'MI', Minnesota: 'MN',
+    Mississippi: 'MS', Missouri: 'MO', Montana: 'MT', Nebraska: 'NE', Nevada: 'NV', 'New Hampshire': 'NH', 'New Jersey': 'NJ',
+    'New Mexico': 'NM', 'New York': 'NY', 'North Carolina': 'NC', 'North Dakota': 'ND', Ohio: 'OH', Oklahoma: 'OK', Oregon: 'OR',
+    Pennsylvania: 'PA', 'Rhode Island': 'RI', 'South Carolina': 'SC', 'South Dakota': 'SD', Tennessee: 'TN', Texas: 'TX', Utah: 'UT',
+    Vermont: 'VT', Virginia: 'VA', Washington: 'WA', 'West Virginia': 'WV', Wisconsin: 'WI', Wyoming: 'WY',
+  };
+  const form = document.getElementById('city-search') as HTMLFormElement | null;
+  const input = document.getElementById('city-q') as HTMLInputElement | null;
+  const list = document.getElementById('city-results') as HTMLUListElement | null;
+  const featured: Featured[] = JSON.parse(document.getElementById('city-data')?.textContent || '[]');
+  const norm = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+  const planHref = (label: string) => `/plan/?city=${encodeURIComponent(label)}`;
+
+  if (form && input && list) {
+    let hits: Hit[] = [];
+    let active = -1;
+    let timer = 0;
+    let lookup: AbortController | null = null;
+
+    const featuredHits = (q: string): Hit[] =>
+      featured
+        .filter((c) => norm(c.name).startsWith(q) || norm(`${c.name} ${c.state}`).startsWith(q))
+        .map((c) => ({ label: `${c.name}, ${c.state}`, href: `/cities/${c.slug}/`, note: 'Featured city' }));
+
+    const show = (next: Hit[]) => {
+      hits = next.slice(0, 6);
+      active = -1;
+      list.replaceChildren(
+        ...hits.map((hit, i) => {
+          const li = document.createElement('li');
+          li.id = `city-hit-${i}`;
+          li.setAttribute('role', 'option');
+          li.setAttribute('aria-selected', 'false');
+          const name = document.createElement('strong');
+          name.textContent = hit.label;
+          const note = document.createElement('small');
+          note.textContent = hit.note;
+          li.append(name, note);
+          li.addEventListener('mousedown', (e) => {
+            e.preventDefault();
+            location.href = hit.href;
+          });
+          return li;
+        }),
+      );
+      list.hidden = hits.length === 0;
+      input.setAttribute('aria-expanded', String(!list.hidden));
+      input.removeAttribute('aria-activedescendant');
+    };
+
+    const mark = (i: number) => {
+      active = i;
+      [...list.children].forEach((li, j) => li.setAttribute('aria-selected', String(j === i)));
+      if (i >= 0) input.setAttribute('aria-activedescendant', `city-hit-${i}`);
+      else input.removeAttribute('aria-activedescendant');
+    };
+
+    // Any US city, from Open-Meteo's free geocoder; featured cities are listed first and not twice.
+    const search = async (raw: string) => {
+      const q = norm(raw);
+      const local = featuredHits(q);
+      show(local);
+      if (q.length < 2) return;
+      lookup?.abort();
+      lookup = new AbortController();
+      const stop = window.setTimeout(() => lookup?.abort(), 3000);
+      try {
+        const url = `https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(raw.split(',')[0].trim())}&count=10&language=en&format=json&countryCode=US`;
+        const data = await (await fetch(url, { signal: lookup.signal })).json();
+        if (norm(input.value) !== q) return;
+        const seen = new Set(local.map((h) => norm(h.label)));
+        const more: Hit[] = [];
+        for (const r of (data.results ?? []) as { name: string; admin1?: string }[]) {
+          const state = (r.admin1 && STATES[r.admin1]) || '';
+          const label = state ? `${r.name}, ${state}` : r.name;
+          if (seen.has(norm(label))) continue;
+          seen.add(norm(label));
+          const star = featured.find((c) => norm(c.name) === norm(r.name) && c.state === state);
+          more.push(star ? { label, href: `/cities/${star.slug}/`, note: 'Featured city' } : { label, href: planHref(label), note: 'Plan a hunt here' });
+        }
+        show([...local, ...more]);
+      } catch {
+        // No lookup: the featured matches stay, and Plan a hunt takes the name as typed.
+      } finally {
+        window.clearTimeout(stop);
+      }
+    };
+
+    input.addEventListener('input', () => {
+      window.clearTimeout(timer);
+      if (!input.value.trim()) return show([]);
+      timer = window.setTimeout(() => search(input.value), 220);
+    });
+    input.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowDown' && hits.length) { e.preventDefault(); mark((active + 1) % hits.length); }
+      else if (e.key === 'ArrowUp' && hits.length) { e.preventDefault(); mark((active - 1 + hits.length) % hits.length); }
+      else if (e.key === 'Escape') show([]);
+    });
+    input.addEventListener('blur', () => window.setTimeout(() => show([]), 120));
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const typed = input.value.trim();
+      if (active >= 0 && hits[active]) { location.href = hits[active].href; return; }
+      if (!typed) { input.focus(); return; }
+      const star = featured.find((c) => norm(c.name) === norm(typed.split(',')[0]));
+      location.href = star ? `/cities/${star.slug}/` : planHref(typed);
+    });
+  }
+</script>

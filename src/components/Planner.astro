@@ -1,5 +1,5 @@
 ---
-// Expedition planner: Atlas walks the route as the four required answers come in.
+// Hunt planner: Atlas walks the route as the four required answers come in.
 // Submitting opens an email draft to Mike with the answers (the same no-backend
 // mechanism the previous /plan/ page used). Nothing is sent until the visitor sends it.
 import Icon from '@/components/Icon.astro';
@@ -9,19 +9,20 @@ import { contact } from '@/content/contact';
 interface Props {
   /** Start with the questions open (the full /plan/ page). */
   open?: boolean;
-  /** Full page: contact fields, city suggestions, and presets from ?city=, ?style=, ?occasion=. */
+  /** Full page: contact fields, city suggestions, and presets from ?city= and ?style=. */
   extended?: boolean;
 }
 const { open = false, extended = false } = Astro.props;
-const hint = 'Answer all four questions. Then we’ll open an email to Mike for you to review and send.';
+// Bold where it matters (owner, December 13); the script restores this same markup on Start over.
+const hint = 'Fill in required fields <span class="req">*</span>';
 ---
 <div class="planner">
   <div class="route" aria-hidden="true">
     <span class="route-line"></span>
-    <span class="cp" data-cp="0"><span class="cp-box"></span><span class="cp-label">Occasion</span></span>
-    <span class="cp" data-cp="1"><span class="cp-box"></span><span class="cp-label">Style</span></span>
-    <span class="cp" data-cp="2"><span class="cp-box"></span><span class="cp-label">Group</span></span>
-    <span class="cp" data-cp="3"><span class="cp-box"></span><span class="cp-label">City</span></span>
+    <span class="cp" data-cp="0"><span class="cp-box"></span><span class="cp-label">Hunt</span></span>
+    <span class="cp" data-cp="1"><span class="cp-box"></span><span class="cp-label">Group</span></span>
+    <span class="cp" data-cp="2"><span class="cp-box"></span><span class="cp-label">City</span></span>
+    <span class="cp" data-cp="3"><span class="cp-box"></span><span class="cp-label">Date</span></span>
     <span class="cp cp-flag" data-cp="4"><Icon name="flag" class="cp-box" /><span class="cp-label">Ready</span></span>
     <img class="runner" src="/img/atlas-running-compass.webp" width="192" height="192" alt="" />
   </div>
@@ -33,54 +34,64 @@ const hint = 'Answer all four questions. Then we’ll open an email to Mike for 
       <svg class="planner-chevron" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>
     </summary>
     <div class="planner-body">
-      <form class="plan-form" id="plan-form" novalidate data-hint={hint} data-email={contact.email} data-presets={extended ? 'url' : undefined}>
-        <fieldset class="q">
-          <legend><span class="q-n">1</span>What's the occasion?</legend>
-          <div class="opts">
-            <label class="opt"><input type="radio" name="occasion" value="Company outing" /><span>Company outing</span></label>
-            <label class="opt"><input type="radio" name="occasion" value="Celebration" /><span>Celebration</span></label>
-            <label class="opt"><input type="radio" name="occasion" value="Friends and family" /><span>Friends and family</span></label>
-          </div>
-        </fieldset>
-
-        <fieldset class="q">
-          <legend><span class="q-n">2</span>How much should we handle?</legend>
-          <div class="opts">
-            <label class="opt"><input type="radio" name="style" value="Scout" /><span>Scout<small>You play on your own schedule</small></span></label>
-            <label class="opt"><input type="radio" name="style" value="Remote Expedition" /><span>Remote Expedition<small>A host joins virtually</small></span></label>
-            <label class="opt"><input type="radio" name="style" value="Guided Expedition" /><span>Guided Expedition<small>The day handled for you</small></span></label>
-            <label class="opt"><input type="radio" name="style" value="Not sure yet" /><span>Not sure yet<small>Help us choose</small></span></label>
+      <form class="plan-form" id="plan-form" novalidate data-email={contact.email} data-presets={extended ? 'url' : undefined} data-places="/us-places.txt" data-cities={JSON.stringify(priorityCities.map((c) => `${c.name}, ${c.state}`))}>
+        <fieldset class="q" aria-required="true">
+          <legend><span class="q-n">1</span>What can we take care of for the team hunt?<span class="req" aria-hidden="true">*</span></legend>
+          <div class="opts opts-cards">
+            <label class="opt opt-card"><input type="radio" name="style" value="Scout Hunt" /><span class="opt-art"><img src="/img/atlas-cartographer-outfit.webp" alt="" loading="lazy" /></span><span>Scout Hunt<small>You play on your own schedule</small></span></label>
+            <label class="opt opt-card"><input type="radio" name="style" value="Remote Hunt" /><span class="opt-art"><img src="/img/atlas-headset.webp" alt="" loading="lazy" /></span><span>Remote Hunt<small>A host joins virtually</small></span></label>
+            <label class="opt opt-card opt-card-pop"><input type="radio" name="style" value="Guided Hunt" /><span class="opt-art"><img src="/img/atlas-flag.webp" alt="" loading="lazy" /></span><span>Guided Hunt<small>The day handled for you</small></span></label>
+            <label class="opt opt-card"><input type="radio" name="style" value="Not sure yet" /><span class="opt-art"><img src="/img/atlas-lost.webp" alt="" loading="lazy" /></span><span>Not sure yet<small>Help us choose</small></span></label>
           </div>
         </fieldset>
 
         <div class="q-row">
           <div class="q">
-            <label for="group" class="q-label"><span class="q-n">3</span>About how many people?</label>
-            <input id="group" name="group" type="number" inputmode="numeric" min="2" max="2000" placeholder="For example, 24" aria-describedby="group-err" />
+            <label for="group" class="q-label"><span class="q-n">2</span>Size of the stampede?<span class="req" aria-hidden="true">*</span></label>
+            <input id="group" name="group" type="number" aria-required="true" inputmode="numeric" min="2" max="2000" placeholder="For example, 24" aria-describedby="group-err" />
             <p class="err" id="group-err" hidden>Enter a number of people, 2 or more.</p>
           </div>
           <div class="q">
-            <label for="city" class="q-label"><span class="q-n">4</span>Which city?</label>
+            <label for="city" class="q-label"><span class="q-n">3</span>Which city will you roam?<span class="req" aria-hidden="true">*</span></label>
             {extended ? (
               <>
-                <input id="city" name="city" type="text" autocomplete="address-level2" placeholder="City or town" maxlength="100" list="city-suggestions" aria-describedby="city-help" />
-                <datalist id="city-suggestions">{priorityCities.map((c) => <option value={`${c.name}, ${c.state}`} />)}</datalist>
+                <div class="city-field">
+                  <input id="city" name="city" type="text" aria-required="true" autocomplete="off" placeholder="Start typing a city" maxlength="100" aria-describedby="city-help"
+                    role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="city-suggest" />
+                  <ul class="city-results" id="city-suggest" role="listbox" aria-label="Matching cities" hidden></ul>
+                </div>
                 <p class="field-help" id="city-help" hidden>We’ve started with the city you were viewing. You can change it.</p>
               </>
             ) : (
-              <input id="city" name="city" type="text" autocomplete="address-level2" placeholder="City or town" maxlength="100" />
+              <div class="city-field">
+                <input id="city" name="city" type="text" aria-required="true" autocomplete="off" placeholder="Start typing a city" maxlength="100"
+                  role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="city-suggest" />
+                <ul class="city-results" id="city-suggest" role="listbox" aria-label="Matching cities" hidden></ul>
+              </div>
             )}
+          </div>
+          <div class="q">
+            <label for="date-btn" class="q-label"><span class="q-n">4</span>When’s the big day?<span class="req" aria-hidden="true">*</span></label>
+            <!-- An Apple-style wheel picker (owner, December 13): month, day and year spin into place. -->
+            <div class="date-field">
+              <input type="hidden" id="date" name="date" />
+              <button type="button" class="date-btn" id="date-btn" aria-required="true" aria-expanded="false" aria-controls="date-wheels">Pick a date</button>
+              <div class="wheel-pop" id="date-wheels" role="group" aria-label="Choose a date" hidden>
+                <div class="wheels">
+                  <div class="wheel" data-wheel="month" role="listbox" aria-label="Month" tabindex="0"></div>
+                  <div class="wheel" data-wheel="day" role="listbox" aria-label="Day" tabindex="0"></div>
+                  <div class="wheel" data-wheel="year" role="listbox" aria-label="Year" tabindex="0"></div>
+                </div>
+                <button type="button" class="btn btn-gold date-done">Done</button>
+              </div>
+            </div>
           </div>
         </div>
 
         {extended ? (
           <details class="extras">
-            <summary>Add a date, a note or your details (optional)</summary>
+            <summary><svg class="extras-chev" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M6 3.5 10.5 8 6 12.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>Add a note or your details <small>optional</small></summary>
             <div class="q-row">
-              <div class="q">
-                <label for="date" class="q-label">Preferred date</label>
-                <input id="date" name="date" type="date" />
-              </div>
               <div class="q">
                 <label for="company" class="q-label">Company</label>
                 <input id="company" name="company" type="text" autocomplete="organization" maxlength="150" />
@@ -96,28 +107,25 @@ const hint = 'Answer all four questions. Then we’ll open an email to Mike for 
             </div>
             <div class="q q-note">
               <label for="note" class="q-label">Anything we should know?</label>
-              <textarea id="note" name="note" rows="3" maxlength="3000" placeholder="A theme, a part of town, someone to celebrate"></textarea>
+              <textarea id="note" name="note" rows="3" maxlength="3000" placeholder="Your team’s goals, a theme, a part of town, or any questions"></textarea>
             </div>
           </details>
         ) : (
           <details class="extras">
-            <summary>Add a date or a note (optional)</summary>
-            <div class="q-row">
-              <div class="q">
-                <label for="date" class="q-label">Preferred date</label>
-                <input id="date" name="date" type="date" />
-              </div>
-              <div class="q">
-                <label for="note" class="q-label">Anything we should know?</label>
-                <textarea id="note" name="note" rows="3" maxlength="3000" placeholder="A theme, a part of town, someone to celebrate"></textarea>
-              </div>
+            <summary><svg class="extras-chev" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M6 3.5 10.5 8 6 12.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>Add a note <small>optional</small></summary>
+            <div class="q q-note">
+              <label for="note" class="q-label">Anything we should know?</label>
+              <textarea id="note" name="note" rows="3" maxlength="3000" placeholder="Your team’s goals, a theme, a part of town, or any questions"></textarea>
             </div>
           </details>
         )}
 
         <div class="form-foot">
-          <button type="submit" class="btn btn-gold btn-lg">Continue to email</button>
-          <p class="form-hint" id="form-hint">{hint}</p>
+          <div class="go-row">
+            <button type="submit" class="btn btn-gold btn-lg plan-go" id="plan-go"><Icon name="mail" class="plan-go-icon" />Continue to email</button>
+            <p class="go-note">Next you’ll review your request, then open an <strong>email to Mike</strong>, the Head Ranger, and <strong>send</strong> it.</p>
+          </div>
+          <p class="form-hint" id="form-hint" set:html={hint} />
         </div>
       </form>
 
@@ -125,16 +133,13 @@ const hint = 'Answer all four questions. Then we’ll open an email to Mike for 
         <img class="result-mascot" src="/img/atlas-celebrate-clean.webp" width="465" height="560" alt="Atlas the elephant celebrating with both arms up." loading="lazy" />
         <div class="result-body">
           <h3 id="result-title">Your request is ready</h3>
-          <p class="demo-note">Your email app should open with this request to {contact.email}. Review it, then press Send.</p>
+          <p class="demo-note">Check your answers, then open the email. It goes to {contact.email} once you press Send.</p>
           <dl class="summary" id="summary"></dl>
           <div class="result-actions">
-            <a class="btn btn-gold" id="send-email" href={`mailto:${contact.email}`}>Open the email again</a>
-            <button type="button" class="btn btn-line" data-copy-summary>Copy summary</button>
+            <a class="btn btn-gold plan-go is-ready" id="send-email" href={`mailto:${contact.email}`}><Icon name="mail" class="plan-go-icon" />Open email to Mike</a>
             <button type="button" class="btn btn-quiet" data-edit>Change answers</button>
-            <button type="button" class="btn btn-quiet" data-restart>Start over</button>
           </div>
-          <p class="send-help">If your email app didn’t open, copy your details and email <a href={`mailto:${contact.email}`}>{contact.email}</a>.</p>
-          <p class="copy-msg" id="copy-msg" aria-live="polite"></p>
+          <p class="send-help">If your email app doesn’t open, email your answers to <a href={`mailto:${contact.email}`}>{contact.email}</a>.</p>
         </div>
       </div>
     </div>

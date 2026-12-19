@@ -1,4 +1,4 @@
-/* "How a hunt plays" with one practice phone in the Expedition Passport look.
+/* "How a team plays" with one practice phone in the Expedition Passport look.
    Loaded after site.css. The phone follows Tim's draft player redesign
    (huntstack-game origin/redesign/player: PassportBoardHeader, PassportChallengeRow, Coin, Stamp,
    passportCardStyles) in the Stampede skin, derived from blue #174F6B and gold #E9BE4F. */
@@ -8,16 +8,24 @@
 @font-face{font-family:"Geologica";src:url("/fonts/Geologica-SemiBold.ttf") format("truetype");font-weight:600;font-style:normal;font-display:swap}
 
 /* ---------- section: calmer ---------- */
-.how .steps{gap:22px}
+/* The four steps sit two by two (1 and 2, then 3 and 4), with room to breathe between the
+   heading, the steps and the phone (owner, December 13). */
+.how .how-intro{margin-bottom:40px;align-items:flex-start}
+.how-intro .how-tag{margin-top:12px;max-width:none;font:900 clamp(22px,2.4vw,30px)/1.15 var(--display);color:var(--teal)}
+.how .steps{grid-template-columns:repeat(2,minmax(0,1fr));gap:32px 56px;margin-top:0}
+.how .steps li{gap:14px}
+.how .step-n{width:42px;height:42px;font-size:20px}
+.how .steps h4{font-size:19px}
+.how .steps p{font-size:15.5px;line-height:1.5;margin-top:6px}
 .how .how-grid{display:block}
-.how-copy{max-width:760px}
-.challenge-preview{display:grid;grid-template-columns:clamp(240px,18.5vw,268px) minmax(0,1fr);gap:24px;align-items:start;margin-top:56px;padding-top:24px;scroll-margin-top:96px}
+.how-copy{max-width:none}
+.challenge-preview{display:grid;grid-template-columns:clamp(220px,16.5vw,240px) minmax(0,1fr);gap:24px;align-items:start;margin-top:64px;scroll-margin-top:96px}
 .practice{margin:0;width:100%;max-width:340px;justify-self:center}
 
 /* ---------- the challenge detail cards: one real example of each kind, not playable ---------- */
 .how .challenge-preview .kinds-block{margin-top:0;min-width:0}
-.kinds-invite{margin-top:10px;color:var(--ink-2)}
-.dcards{list-style:none;margin:18px 0 0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.kinds-invite{margin-top:12px;color:var(--ink-2)}
+.dcards{list-style:none;margin:28px 0 0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
 .dcards>li{min-width:0}
 /* Captured from the real Passport detail screens, keeping their layout, type and controls
    pixel-for-pixel as static pictures. See docs/passport-detail-captures.md. */
@@ -62,7 +70,6 @@
 .pp-band{position:relative;background-color:var(--pp-cover);background-image:url("/img/pattern/waves-band.svg");background-size:320px 220px;color:#fff;padding:46px 16px 0;z-index:5}
 .pp-title-row{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
 .pp-title{margin:0;font:900 19px/23px var(--pp-title);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.pp-progress{font:800 10.5px/1 var(--pp-title);letter-spacing:.8px;color:var(--pp-foil);font-variant-numeric:tabular-nums;white-space:nowrap}
 .pp-strip{position:relative;margin-top:10px;height:70px}
 .pp-track{position:absolute;left:0;right:0;top:0;height:36px}
 .pp-line{position:absolute;left:4px;right:40px;top:17px;border-top:2px dashed color-mix(in oklab,var(--pp-foil) 80%,transparent)}
@@ -99,6 +106,7 @@
 /* ---------- responsive ---------- */
 @media (max-width:960px){.practice{justify-self:center}}
 @media (max-width:640px){
+  .how .steps{grid-template-columns:minmax(0,1fr)}
   .how .kinds-block{margin-top:48px}
 }
 @media (max-width:360px){

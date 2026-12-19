@@ -1,5 +1,6 @@
 ---
-// Scout / Remote / Guided in open columns with matching visual weight.
+// Scout / Remote / Guided in open columns with matching visual weight. Each one's Plan button is
+// gold, because picking a package is where planning starts (owner, December 12).
 // Homepage links open the planner in place; city pages link to /plan/ with the city prefilled.
 interface Props {
   /** City label (e.g. "Boston, MA") to carry into /plan/. Omit on the homepage. */
@@ -7,9 +8,9 @@ interface Props {
 }
 const { city } = Astro.props;
 const options = [
-  { m: 'm-scout', img: 'atlas-cartographer-outfit', w: 560, h: 491, alt: 'Atlas explores with a city map.', caption: 'Explore at your own pace', name: 'Scout', copy: 'A custom hunt you can play on your own schedule. Bring your people and let the clues lead the way.', link: 'Plan a Scout hunt' },
-  { m: 'm-remote', img: 'atlas-headset', w: 560, h: 537, alt: 'Atlas wears a headset.', caption: 'A host along, virtually', name: 'Remote Expedition', copy: 'Get out and explore with a Safari host joining remotely to help along the way.', link: 'Explore Remote' },
-  { m: 'm-guided', img: 'atlas-flag', w: 492, h: 560, alt: 'Atlas holds an expedition flag.', caption: 'A guide by your side', name: 'Guided Expedition', copy: 'A host, a custom adventure, and a day handled for you. Focus on the people you came with.', link: 'Explore Guided' },
+  { m: 'm-scout', img: 'atlas-cartographer-outfit', w: 560, h: 491, alt: 'Atlas explores with a city map.', caption: 'Play at your own pace', name: 'Scout Hunt', copy: 'We build a hunt for your city, and your team plays it whenever suits you. The clues lead the way.', link: 'Plan a Scout Hunt' },
+  { m: 'm-remote', img: 'atlas-headset', w: 560, h: 537, alt: 'Atlas wears a headset.', caption: 'A host along, virtually', name: 'Remote Hunt', copy: 'Your team heads out while a Stampede host joins from afar, cheering you on and keeping the game moving.', link: 'Plan a Remote Hunt' },
+  { m: 'm-guided', img: 'atlas-flag', w: 492, h: 560, alt: 'Atlas holds a flag.', caption: 'A guide by your side', name: 'Guided Hunt', copy: 'A host on site, a hunt made for your group, and the whole day handled. You just bring your people.', link: 'Plan a Guided Hunt' },
 ];
 const planHref = (style: string) => `/plan/?${new URLSearchParams({ city: city || '', style })}`;
 ---
@@ -21,9 +22,9 @@ const planHref = (style: string) => `/plan/?${new URLSearchParams({ city: city |
       <h3>{o.name}</h3>
       <p class="expedition-copy">{o.copy}</p>
       {city ? (
-        <a class="expedition-link" href={planHref(o.name)}>{o.link}</a>
+        <a class="btn btn-gold expedition-link" href={planHref(o.name)}>{o.link}</a>
       ) : (
-        <a class="expedition-link" href="#plan" data-pick-style={o.name}>{o.link}</a>
+        <a class="btn btn-gold expedition-link" href="#plan" data-pick-style={o.name}>{o.link}</a>
       )}
     </article>
   ))}
