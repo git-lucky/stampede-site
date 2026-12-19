@@ -1,5 +1,6 @@
 ---
 // "How a team plays": a phone list paired with four static Passport detail previews.
+import Icon from '@/components/Icon.astro';
 import FaIcon from '@/components/home/FaIcon.astro';
 import { detailCards, onboarding, practicePoints, practiceRivals } from '@/content/practice';
 import { faSvg } from '@/content/passportIcons';
@@ -19,10 +20,22 @@ const MICRO = 'STAMPEDEHUNTPASSPORT'.repeat(8);
   <div class="wrap how-grid">
     <div class="how-copy">
       <ol class="steps">
-        <li><span class="step-n" aria-hidden="true">1</span><div><h4>Join</h4><p>Scan the QR code or open the link in your email, name your team and take a team photo. One phone plays for the whole team.</p></div></li>
-        <li><span class="step-n" aria-hidden="true">2</span><div><h4>Head out</h4><p>Challenges can be done in any order. Some send you to a place, others ask you to snap, film or answer something.</p></div></li>
-        <li><span class="step-n" aria-hidden="true">3</span><div><h4>Score as you go</h4><p>Every finished challenge adds points and moves your team along the race track, so you always know where you stand.</p></div></li>
-        <li><span class="step-n" aria-hidden="true">4</span><div><h4>Wrap up and awards together</h4><p>At the end, everyone sees the final standings and the photos the teams took.</p></div></li>
+        <li>
+          <Icon name="qr-scan" class="step-icon" />
+          <div><h4>Join</h4><p>Scan the QR code or open the link in your email, name your team and take a team photo. One phone plays for the whole team.</p></div>
+        </li>
+        <li>
+          <Icon name="compass" class="step-icon" />
+          <div><h4>Head out</h4><p>Challenges can be done in any order. Some send you to a place, others ask you to snap, film or answer something.</p></div>
+        </li>
+        <li>
+          <Icon name="scoreboard" class="step-icon" />
+          <div><h4>Score as you go</h4><p>Every finished challenge adds points and moves your team along the race track, so you always know where you stand.</p></div>
+        </li>
+        <li>
+          <Icon name="trophy" class="step-icon" />
+          <div><h4>Wrap up and awards together</h4><p>At the end, everyone sees the final standings and the photos the teams took.</p></div>
+        </li>
       </ol>
     </div>
 

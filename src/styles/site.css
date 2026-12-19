@@ -116,7 +116,7 @@ ul,ol{margin:0;padding:0}
 .section-head p{margin-top:14px;max-width:40em;color:var(--ink-2);font-size:18px}
 .steps{list-style:none;margin-top:36px;display:grid;gap:26px;counter-reset:none}
 .steps li{display:grid;grid-template-columns:48px minmax(0,1fr);gap:18px;align-items:start}
-.step-n{width:48px;height:48px;border-radius:var(--r-sq);background:var(--teal);color:var(--gold);display:grid;place-items:center;font:900 22px/1 var(--display);padding-top:3px}
+.step-icon{width:48px;height:48px;border-radius:var(--r-sq);background:var(--teal);color:var(--gold);font-size:24px}
 .steps h3{font-size:22px;line-height:1.2;color:var(--ink)}
 .steps p{margin-top:4px;color:var(--ink-2);max-width:36em}
 
